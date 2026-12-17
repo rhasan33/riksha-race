@@ -11,6 +11,8 @@ namespace RikshaRace.Game
     {
         [Header("Street")]
         public Material asphalt;
+        public Material asphaltPatch;
+        public Material manhole;
         public Material laneMarking;
         public Material kerb;
         public Material sidewalk;

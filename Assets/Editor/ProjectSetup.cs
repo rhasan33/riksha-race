@@ -219,6 +219,8 @@ namespace RikshaRace.EditorTools
             var dot = SoftDot();
 
             lib.asphalt = Lit("Asphalt", Color.white, 0.25f, slot: "asphalt", tiling: new Vector2(2.7f, 6f));
+            lib.asphaltPatch = Lit("AsphaltPatch", Hex("#8a8680"), 0.3f, slot: "asphalt", tiling: new Vector2(0.5f, 1.2f));
+            lib.manhole = Lit("Manhole", Hex("#4a4744"), 0.55f, 0.8f, slot: "metal", tiling: new Vector2(0.5f, 0.5f));
             lib.laneMarking = Lit("LaneMarking", Hex("#e8e4d4"), 0.35f);
             lib.kerb = Lit("Kerb", Hex("#9c968a"), 0.2f, slot: "concrete", tiling: new Vector2(1f, 6f));
             lib.sidewalk = Lit("Sidewalk", Color.white, 0.2f, slot: "sidewalk", tiling: new Vector2(1.5f, 10f));

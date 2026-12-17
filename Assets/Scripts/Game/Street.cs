@@ -12,9 +12,6 @@ namespace RikshaRace.Game
         public const float LaneWidth = 3.2f;
         public const float SegmentLength = 24f;
         private const int SegmentCount = 9;
-        private const float RoadHalfWidth = LaneWidth * 1.5f + 0.6f;
-        private const float FootpathWidth = 3.2f;
-        private const float BuildingLine = RoadHalfWidth + FootpathWidth;
 
         private readonly MaterialLibrary lib;
         private readonly ModelLibrary real;
@@ -69,6 +66,8 @@ namespace RikshaRace.Game
                     Parts.Box(seg, lib.laneMarking, new Vector3(x, 0.005f, z + 1.5f), new Vector3(0.14f, 0.01f, 3f), default, false);
             }
 
+            RoadWear(seg, index);
+
             foreach (var side in new[] { -1f, 1f })
             {
                 Parts.Box(seg, lib.laneMarking, new Vector3(side * (RoadHalfWidth - 0.35f), 0.005f, mid), new Vector3(0.12f, 0.01f, SegmentLength), default, false);
@@ -80,6 +79,37 @@ namespace RikshaRace.Game
             }
 
             return seg;
+        }
+
+        /// <summary>Patches, tyre grime, manholes and the odd zebra crossing.</summary>
+        private void RoadWear(Transform seg, int index)
+        {
+            // darker grime where wheels run, in each lane
+            for (var lane = 0; lane < 3; lane++)
+            {
+                var x = LaneX(lane);
+                foreach (var w in new[] { -0.6f, 0.6f })
+                    Parts.Add(seg, PrimitiveType.Quad, lib.asphaltPatch, new Vector3(x + w, 0.002f, SegmentLength / 2),
+                        new Vector3(0.45f, SegmentLength, 1), new Vector3(90, 0, 0), false);
+            }
+
+            // repaired patches of fresher asphalt
+            var patches = random.Next(1, 4);
+            for (var i = 0; i < patches; i++)
+                Parts.Add(seg, PrimitiveType.Quad, lib.asphaltPatch,
+                    new Vector3(Rand(-RoadHalfWidth + 1f, RoadHalfWidth - 1f), 0.003f, Rand(2f, SegmentLength - 2f)),
+                    new Vector3(Rand(1f, 3f), Rand(1f, 4f), 1), new Vector3(90, Rand(-10f, 10f), 0), false);
+
+            // manhole cover
+            if (random.NextDouble() < 0.6)
+                Parts.Add(seg, PrimitiveType.Cylinder, lib.manhole,
+                    new Vector3(LaneX(random.Next(3)) + Rand(-0.8f, 0.8f), 0.004f, Rand(2f, SegmentLength - 2f)),
+                    new Vector3(0.75f, 0.004f, 0.75f), default, false);
+
+            // zebra crossing every few blocks
+            if (index % 4 == 1)
+                for (var x = -RoadHalfWidth + 0.8f; x < RoadHalfWidth - 0.6f; x += 0.9f)
+                    Parts.Box(seg, lib.laneMarking, new Vector3(x + 0.25f, 0.006f, 4f), new Vector3(0.5f, 0.01f, 3f), default, false);
         }
 
         private float Rand(float min, float max) => min + (float)random.NextDouble() * (max - min);
