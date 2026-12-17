@@ -1,8 +1,8 @@
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -23,11 +23,9 @@ jobs:
       - name: Test and build release APK
         run: ./gradlew :core:test :android:assembleRelease
 
-      - name: Publish GitHub release
+      - name: Attach APK to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/build/outputs/apk/release/android-release.apk riksha-race.apk
-          gh release create "$GITHUB_REF_NAME" riksha-race.apk \
-            --title "Riksha Race $GITHUB_REF_NAME" \
-            --notes "Install riksha-race.apk on an Android phone (Android 7.0+). See the README for how to play."
+          gh release upload "${{ github.event.release.tag_name }}" riksha-race.apk --clobber
