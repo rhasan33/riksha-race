@@ -24,6 +24,7 @@ namespace RikshaRace.Game
         private GameWorld viewedWorld;
         private Models models;
         private Street street;
+        private Crowd crowd;
         private CameraRig cameraRig;
         private Effects effects;
         private RickshawModel rickshaw;
@@ -42,6 +43,7 @@ namespace RikshaRace.Game
 
             models = new Models(materials, realModels);
             street = new Street(materials, transform, realModels);
+            crowd = new Crowd(realModels, street, transform);
             traffic = Parts.Group("Traffic", transform).transform;
             rickshaw = models.Rickshaw(transform);
             effects = new Effects(materials, transform);
@@ -123,6 +125,7 @@ namespace RikshaRace.Game
             foreach (var pair in views) Release(pair.Key.Kind, pair.Value);
             views.Clear();
             street.Reset();
+            crowd.Reset();
             effects.Clear();
             cameraRig.Reset();
             viewedWorld = session.World;
@@ -163,6 +166,7 @@ namespace RikshaRace.Game
             }
 
             street.Follow(z);
+            crowd.Update(z, session.Phase == Phase.Playing ? world.Speed : 0f, dt);
             var speedFraction = Mathf.InverseLerp(Tuning.StartSpeed, Tuning.MaxSpeed, world.Speed);
             cameraRig.Follow(new Vector3(Street.LaneX(r.LanePosition), 0, z), speedFraction, dt);
             effects.Smoke(rickshaw.transform.position + new Vector3(0, 1.2f + r.Height, 0), r.DamageFraction, dt);

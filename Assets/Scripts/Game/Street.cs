@@ -29,15 +29,16 @@ namespace RikshaRace.Game
             Kind.City, Kind.City, Kind.Flyover, Kind.City, Kind.City, Kind.Lake,
             Kind.Lake, Kind.Lake, Kind.City, Kind.Flyover, Kind.City, Kind.City,
         };
-        private const float RoadHalfWidth = LaneWidth * 1.5f + 0.6f;
-        private const float FootpathWidth = 3.2f;
-        private const float BuildingLine = RoadHalfWidth + FootpathWidth;
+        public const float RoadHalfWidth = LaneWidth * 1.5f + 0.6f;
+        public const float FootpathWidth = 3.2f;
+        public const float BuildingLine = RoadHalfWidth + FootpathWidth;
 
         private readonly MaterialLibrary lib;
         private readonly ModelLibrary real;
         private readonly Transform root;
         private readonly System.Random random = new System.Random(2024);
         private readonly List<Transform> segments = new List<Transform>();
+        private readonly List<(Transform segment, float side, float z)> shops = new List<(Transform, float, float)>();
 
         public Street(MaterialLibrary lib, Transform parent, ModelLibrary real = null)
         {
@@ -62,6 +63,19 @@ namespace RikshaRace.Game
             {
                 if (seg.localPosition.z + SegmentLength < z - 2f * SegmentLength)
                     seg.localPosition += new Vector3(0, 0, SegmentCount * SegmentLength);
+            }
+        }
+
+        /// <summary>
+        /// Adds the shop fronts whose world Z lies between <paramref name="fromZ"/> and
+        /// <paramref name="toZ"/> to <paramref name="into"/>, as (side, z) with side -1 = left.
+        /// </summary>
+        public void ShopsBetween(float fromZ, float toZ, List<Vector2> into)
+        {
+            foreach (var (segment, side, z) in shops)
+            {
+                var world = segment.localPosition.z + z;
+                if (world >= fromZ && world <= toZ) into.Add(new Vector2(side, world));
             }
         }
 
@@ -234,6 +248,8 @@ namespace RikshaRace.Game
                         Parts.Box(b, lib.chrome, new Vector3(faceX - side * 0.5f, y - 0.6f, 0), new Vector3(1.0f, 0.08f, width * 0.5f));
                 }
 
+                shops.Add((seg, side, z + width / 2));
+
                 // shop front: rolling shutter and a bright signboard
                 Parts.Box(b, lib.shutter, new Vector3(faceX, 1.3f, 0), new Vector3(0.05f, 2.4f, width - 1f), default, false);
                 Parts.Box(b, Parts.Pick(lib.signboards, random, lib.white), new Vector3(faceX - side * 0.15f, 3.0f, 0),
@@ -274,20 +290,6 @@ namespace RikshaRace.Game
                     var t = p / (points - 1f);
                     var sag = Mathf.Sin(t * Mathf.PI) * (0.8f + k * 0.25f);
                     wire.SetPosition(p, new Vector3(wx, 8.4f - sag, 4f + t * SegmentLength));
-                }
-            }
-
-            // people on the footpath
-            if (real != null && real.pedestrians.Length > 0)
-            {
-                var count = random.Next(1, 4);
-                for (var p = 0; p < count; p++)
-                {
-                    var entry = real.pedestrians[random.Next(real.pedestrians.Length)];
-                    if (!entry.IsSet) continue;
-                    var person = ModelFitting.Instantiate(entry, seg, Rand(1.55f, 1.8f), "Pedestrian", fitHeight: true);
-                    person.transform.localPosition = new Vector3(side * (RoadHalfWidth + Rand(0.6f, FootpathWidth - 0.4f)), 0.2f, Rand(1f, SegmentLength - 1f));
-                    person.transform.localRotation = Quaternion.Euler(0, Rand(0f, 360f), 0);
                 }
             }
 
