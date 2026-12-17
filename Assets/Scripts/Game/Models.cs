@@ -68,7 +68,9 @@ namespace RikshaRace.Game
             model.body = body;
             if (real != null && real.rickshaw.IsSet)
             {
-                ModelFitting.Instantiate(real.rickshaw, body, Tuning.RickshawLength, "Model");
+                var fitted = ModelFitting.Instantiate(real.rickshaw, body, Tuning.RickshawLength, "Model");
+                SpinnableWheels(fitted.transform, body, model);
+                model.rider = RiderRig.Seat(real.rider, body, 1.72f, lib.chrome, lib.rubber);
                 model.shadow = Parts.Add(root.transform, PrimitiveType.Quad, lib.shadowBlob,
                     new Vector3(0, 0.03f, 1.3f), new Vector3(1.4f, 2.8f, 1f), new Vector3(90, 0, 0), false).transform;
                 return model;
@@ -123,6 +125,35 @@ namespace RikshaRace.Game
             model.shadow = Parts.Add(root.transform, PrimitiveType.Quad, lib.shadowBlob,
                 new Vector3(0, 0.03f, 1.1f), new Vector3(1.4f, 2.8f, 1f), new Vector3(90, 0, 0), false).transform;
             return model;
+        }
+
+        /// <summary>
+        /// Regroups the downloaded rickshaw's wheel meshes under pivots at each wheel's hub, so
+        /// they can turn: the model has them as loose parts named "tire" and "wheel spoke".
+        /// </summary>
+        private static void SpinnableWheels(Transform model, Transform body, RickshawModel rickshaw)
+        {
+            var groups = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<Renderer>>();
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+            {
+                var n = r.name.ToLowerInvariant();
+                if (!n.Contains("tire") && !n.Contains("wheel")) continue;
+                var key = n.Contains("front") ? "front" : n.Contains("left") ? "left" : n.Contains("right") ? "right" : null;
+                if (key == null) continue;
+                if (!groups.TryGetValue(key, out var list)) groups[key] = list = new System.Collections.Generic.List<Renderer>();
+                list.Add(r);
+            }
+
+            foreach (var pair in groups)
+            {
+                var bounds = pair.Value[0].bounds;
+                foreach (var r in pair.Value) bounds.Encapsulate(r.bounds);
+                var hub = new GameObject($"{pair.Key}Hub").transform;
+                hub.SetParent(body, false);
+                hub.position = bounds.center;
+                foreach (var r in pair.Value) r.transform.SetParent(hub, true);
+                rickshaw.wheels.Add(hub);
+            }
         }
 
         // ------------------------------------------------------------------ traffic
@@ -249,6 +280,7 @@ namespace RikshaRace.Game
         public Transform shadow;
         public readonly System.Collections.Generic.List<Transform> wheels = new System.Collections.Generic.List<Transform>();
         public readonly System.Collections.Generic.List<Transform> legs = new System.Collections.Generic.List<Transform>();
+        public RiderRig rider;
         private float crank;
         private Renderer[] renderers;
 
@@ -256,6 +288,11 @@ namespace RikshaRace.Game
         {
             crank += speed * dt * 2.2f;
             foreach (var w in wheels) w.localRotation = Quaternion.Euler(crank * Mathf.Rad2Deg / 1.5f, 0, 0);
+            if (rider != null)
+            {
+                rider.CrankAngle = crank;
+                rider.Effort = Mathf.Clamp01(speed / 10f);
+            }
             for (var i = 0; i < legs.Count; i++)
                 legs[i].localRotation = Quaternion.Euler(Mathf.Sin(crank + i * Mathf.PI) * 25f, 0, 0);
 

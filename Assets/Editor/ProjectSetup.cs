@@ -402,6 +402,7 @@ namespace RikshaRace.EditorTools
             lib.cow = Entry($"{ModelsDir}/cow");
             lib.trees = Entries($"{ModelsDir}/trees");
             lib.pedestrians = Entries($"{ModelsDir}/pedestrians");
+            lib.rider = Entry($"{ModelsDir}/pedestrians/old_man");
             EditorUtility.SetDirty(lib);
             return lib;
         }

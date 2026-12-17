@@ -52,6 +52,9 @@ namespace RikshaRace.Game
         public ModelEntry cow = new ModelEntry();
         public ModelEntry[] trees = Array.Empty<ModelEntry>();
         public ModelEntry[] pedestrians = Array.Empty<ModelEntry>();
+
+        [Tooltip("The rigged character who pedals the player's rickshaw.")]
+        public ModelEntry rider = new ModelEntry();
     }
 
     public static class ModelFitting

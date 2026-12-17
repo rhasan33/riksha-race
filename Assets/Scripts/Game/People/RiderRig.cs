@@ -1,0 +1,186 @@
+using System.Text.RegularExpressions;
+using UnityEngine;
+
+namespace RikshaRace.Game
+{
+    /// <summary>
+    /// Seats a rigged character on the rickshaw saddle and poses him every frame: leaning into
+    /// the work, hands on the handlebar and feet following the pedals round the crank, solved
+    /// with two-bone IK from the character's own skeleton.
+    /// </summary>
+    public sealed class RiderRig : MonoBehaviour
+    {
+        // Points on the fitted rickshaw model, in the rickshaw body's local space (metres).
+        public static readonly Vector3 Saddle = new Vector3(0f, 1.14f, 1.2f);
+        public static readonly Vector3 Crank = new Vector3(0f, 0.385f, 1.445f);
+        public static readonly Vector3 Grip = new Vector3(0.21f, 1.09f, 1.76f);
+        public const float CrankRadius = 0.2f;
+        private const float PedalX = 0.14f;
+
+        private Transform body;
+        private Transform hips, spine, chest, neck, head;
+        private readonly Limb[] legs = new Limb[2];
+        private readonly Limb[] arms = new Limb[2];
+        private Transform[] posed;
+        private Quaternion[] rest;
+        private float effort;
+        private readonly Transform[] crankArms = new Transform[2];
+        private readonly Transform[] pedals = new Transform[2];
+
+        /// <summary>The crank angle in radians; set by the rickshaw each frame.</summary>
+        public float CrankAngle { get; set; }
+
+        /// <summary>0 when coasting, 1 when pedalling hard; sets how far he leans in.</summary>
+        public float Effort { get; set; }
+
+        private struct Limb
+        {
+            public Transform upper, lower, end, tip;
+        }
+
+        /// <summary>Puts <paramref name="entry"/> on the saddle of the rickshaw <paramref name="rickshawBody"/>.</summary>
+        public static RiderRig Seat(ModelEntry entry, Transform rickshawBody, float height, Material steel, Material rubber)
+        {
+            if (entry == null || !entry.IsSet) return null;
+            // the model's own pedals are frozen in place; swap them for a crank that turns
+            foreach (var r in rickshawBody.GetComponentsInChildren<Renderer>())
+                if (r.name.ToLowerInvariant().Contains("paddle")) r.enabled = false;
+            var holder = ModelFitting.Instantiate(entry, rickshawBody, height, "Rider", fitHeight: true);
+            foreach (var animator in holder.GetComponentsInChildren<Animator>()) animator.enabled = false;
+            var rig = holder.AddComponent<RiderRig>();
+            if (!rig.Bind(rickshawBody))
+            {
+                Destroy(holder);
+                return null;
+            }
+
+            Parts.Add(rickshawBody, PrimitiveType.Cylinder, steel, Crank, new Vector3(0.16f, 0.02f, 0.16f), new Vector3(0, 0, 90));
+            for (var i = 0; i < 2; i++)
+            {
+                rig.crankArms[i] = Parts.Box(rickshawBody, steel, Crank, new Vector3(0.025f, 0.025f, CrankRadius)).transform;
+                rig.pedals[i] = Parts.Box(rickshawBody, rubber, Crank, new Vector3(0.1f, 0.025f, 0.06f)).transform;
+            }
+
+            return rig;
+        }
+
+        private bool Bind(Transform rickshawBody)
+        {
+            body = rickshawBody;
+            var all = GetComponentsInChildren<Transform>();
+            Transform Find(string key)
+            {
+                var pattern = new Regex($"^(mixamorig:)?{key}(_\\d+)?$");
+                foreach (var t in all)
+                    if (pattern.IsMatch(t.name)) return t;
+                return null;
+            }
+
+            hips = Find("Hips");
+            spine = Find("Spine");
+            chest = Find("Spine2") ?? Find("Spine1");
+            neck = Find("Neck");
+            head = Find("Head");
+            for (var i = 0; i < 2; i++)
+            {
+                var s = i == 0 ? "Left" : "Right";
+                legs[i] = new Limb { upper = Find($"{s}UpLeg"), lower = Find($"{s}Leg"), end = Find($"{s}Foot"), tip = Find($"{s}ToeBase") };
+                arms[i] = new Limb { upper = Find($"{s}Arm"), lower = Find($"{s}ForeArm"), end = Find($"{s}Hand"), tip = Find($"{s}HandMiddle1") };
+            }
+
+            if (hips == null || spine == null || legs[0].upper == null || legs[1].upper == null || arms[0].upper == null || arms[1].upper == null)
+                return false;
+
+            // sit the pelvis on the saddle
+            transform.position += body.TransformPoint(Saddle) - hips.position;
+
+            posed = new[]
+            {
+                spine, chest, neck, head,
+                legs[0].upper, legs[0].lower, legs[0].end, legs[1].upper, legs[1].lower, legs[1].end,
+                arms[0].upper, arms[0].lower, arms[0].end, arms[1].upper, arms[1].lower, arms[1].end,
+            };
+            rest = new Quaternion[posed.Length];
+            for (var i = 0; i < posed.Length; i++)
+                if (posed[i] != null) rest[i] = posed[i].localRotation;
+            return true;
+        }
+
+        private void LateUpdate()
+        {
+            if (posed == null) return;
+            for (var i = 0; i < posed.Length; i++)
+                if (posed[i] != null) posed[i].localRotation = rest[i];
+
+            effort = Mathf.Lerp(effort, Effort, 1f - Mathf.Exp(-3f * Time.deltaTime));
+            var right = body.right;
+            var up = body.up;
+            var forward = body.forward;
+
+            // lean into the pedals, rocking a little with each stroke, and look up the road
+            var rock = Mathf.Sin(CrankAngle * 2f) * 2.5f * effort;
+            Bend(spine, right, 22f + 10f * effort + rock);
+            Bend(chest, right, 8f);
+            Bend(spine, forward, Mathf.Sin(CrankAngle) * 4f * effort);
+            Bend(neck, right, -18f - 6f * effort);
+            Bend(head, right, -10f);
+
+            for (var i = 0; i < 2; i++)
+            {
+                var side = i == 0 ? -1f : 1f;
+                var angle = CrankAngle + (i == 0 ? 0f : Mathf.PI);
+                var spoke = new Vector3(0f, -Mathf.Cos(angle), Mathf.Sin(angle)) * CrankRadius;
+                var pedal = Crank + new Vector3(side * PedalX, 0f, 0f) + spoke;
+                if (crankArms[i] != null)
+                {
+                    crankArms[i].localPosition = Crank + new Vector3(side * (PedalX - 0.04f), 0f, 0f) + spoke * 0.5f;
+                    crankArms[i].localRotation = Quaternion.LookRotation(spoke, Vector3.right);
+                    pedals[i].localPosition = pedal;
+                }
+
+                // the ankle sits a little above and behind the pedal spindle
+                var ankle = body.TransformPoint(pedal + new Vector3(0f, 0.08f, -0.05f));
+                Solve(legs[i], ankle, forward + up * 0.3f + right * side * 0.15f);
+                Point(legs[i].end, legs[i].tip, forward * 0.95f - up * (0.25f + 0.2f * Mathf.Cos(angle)));
+
+                var grip = body.TransformPoint(new Vector3(side * Grip.x, Grip.y, Grip.z));
+                var wrist = grip - forward * 0.06f;
+                Solve(arms[i], wrist, -up + right * side * 0.6f - forward * 0.2f);
+                Point(arms[i].end, arms[i].tip, forward + right * side * 0.15f);
+            }
+        }
+
+        private static void Bend(Transform bone, Vector3 axis, float degrees)
+        {
+            if (bone != null) bone.rotation = Quaternion.AngleAxis(degrees, axis) * bone.rotation;
+        }
+
+        /// <summary>Turns <paramref name="bone"/> so the direction to <paramref name="child"/> becomes <paramref name="direction"/>.</summary>
+        private static void Point(Transform bone, Transform child, Vector3 direction)
+        {
+            if (bone == null || child == null) return;
+            var current = child.position - bone.position;
+            if (current.sqrMagnitude < 1e-8f) return;
+            bone.rotation = Quaternion.FromToRotation(current, direction) * bone.rotation;
+        }
+
+        /// <summary>Two-bone IK: bends upper and lower so the end bone reaches <paramref name="target"/>.</summary>
+        private static void Solve(Limb limb, Vector3 target, Vector3 pole)
+        {
+            if (limb.upper == null || limb.lower == null || limb.end == null) return;
+            var a = limb.upper.position;
+            var lengthA = Vector3.Distance(a, limb.lower.position);
+            var lengthB = Vector3.Distance(limb.lower.position, limb.end.position);
+            var toTarget = target - a;
+            var distance = Mathf.Clamp(toTarget.magnitude, Mathf.Abs(lengthA - lengthB) + 1e-3f, (lengthA + lengthB) * 0.999f);
+            var direction = toTarget.normalized;
+            var cos = (lengthA * lengthA + distance * distance - lengthB * lengthB) / (2f * lengthA * distance);
+            var angle = Mathf.Acos(Mathf.Clamp(cos, -1f, 1f));
+            var bend = Vector3.ProjectOnPlane(pole, direction).normalized;
+            var joint = a + (direction * Mathf.Cos(angle) + bend * Mathf.Sin(angle)) * lengthA;
+
+            Point(limb.upper, limb.lower, joint - a);
+            Point(limb.lower, limb.end, a + direction * distance - limb.lower.position);
+        }
+    }
+}
