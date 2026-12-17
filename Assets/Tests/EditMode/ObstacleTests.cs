@@ -68,6 +68,8 @@ namespace RikshaRace.Tests
             CollectionAssert.DoesNotContain(ObstacleSpec.Hazards, ObstacleKind.RepairKit);
             foreach (var kind in ObstacleSpec.Hazards) Assert.Greater(ObstacleSpec.Of(kind).Damage, 0f);
             Assert.IsTrue(ObstacleSpec.Of(ObstacleKind.Bus).IsVehicle);
+            Assert.IsTrue(ObstacleSpec.Of(ObstacleKind.Rickshaw).IsVehicle);
+            Assert.IsFalse(ObstacleSpec.Of(ObstacleKind.Rickshaw).Jumpable);
             Assert.IsFalse(ObstacleSpec.Of(ObstacleKind.Pothole).IsVehicle);
         }
     }

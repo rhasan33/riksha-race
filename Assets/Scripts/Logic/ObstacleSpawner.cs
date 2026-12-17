@@ -16,6 +16,7 @@ namespace RikshaRace.Logic
         {
             (ObstacleKind.Bus, 2),
             (ObstacleKind.Cng, 3),
+            (ObstacleKind.Rickshaw, 3),
             (ObstacleKind.Cow, 2),
             (ObstacleKind.Pothole, 3),
             (ObstacleKind.Puddle, 2),

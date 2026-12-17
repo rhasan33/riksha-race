@@ -7,6 +7,7 @@ namespace RikshaRace.Logic
     {
         Bus,
         Cng,
+        Rickshaw,
         Cow,
         Pothole,
         Puddle,
@@ -24,6 +25,7 @@ namespace RikshaRace.Logic
         {
             { ObstacleKind.Bus, new ObstacleSpec(damage: 45f, length: 10f, ownSpeed: 6f, jumpable: false) },
             { ObstacleKind.Cng, new ObstacleSpec(damage: 25f, length: 2.8f, ownSpeed: 8f, jumpable: false) },
+            { ObstacleKind.Rickshaw, new ObstacleSpec(damage: 15f, length: 2.6f, ownSpeed: 4f, jumpable: false) },
             { ObstacleKind.Cow, new ObstacleSpec(damage: 20f, length: 2.2f, ownSpeed: 0f, jumpable: true) },
             { ObstacleKind.Pothole, new ObstacleSpec(damage: 15f, length: 1.4f, ownSpeed: 0f, jumpable: true) },
             { ObstacleKind.Puddle, new ObstacleSpec(damage: 8f, length: 2.2f, ownSpeed: 0f, jumpable: true) },
