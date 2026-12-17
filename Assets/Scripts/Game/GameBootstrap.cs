@@ -65,10 +65,16 @@ namespace RikshaRace.Game
             ReadInput();
 
             var frame = session.Update(dt);
+            hud.OnFrame(frame);
             foreach (var sfx in frame.Sounds) Play(sfx);
             if (session.World != viewedWorld) ResetViews();
             SyncViews(dt);
             foreach (var e in frame.Events) React(e);
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) session?.Pause();
         }
 
         private void ReadInput()
@@ -80,6 +86,12 @@ namespace RikshaRace.Game
                 if (t.phase == TouchPhase.Began) swipes.TouchDown(t.position.x, t.position.y, Time.unscaledTime);
                 if (t.phase == TouchPhase.Ended)
                 {
+                    if (hud.PauseButtonContains(t.position))
+                    {
+                        session.TogglePause();
+                        continue;
+                    }
+
                     var action = swipes.TouchUp(t.position.x, t.position.y, Time.unscaledTime, Screen.width);
                     if (action.HasValue) session.Input(action.Value);
                 }
@@ -88,13 +100,19 @@ namespace RikshaRace.Game
             if (Input.touchCount == 0)
             {
                 if (Input.GetMouseButtonDown(0)) swipes.TouchDown(Input.mousePosition.x, Input.mousePosition.y, Time.unscaledTime);
-                if (Input.GetMouseButtonUp(0))
+                if (Input.GetMouseButtonUp(0) && hud.PauseButtonContains(Input.mousePosition))
+                {
+                    session.TogglePause();
+                }
+                else if (Input.GetMouseButtonUp(0))
                 {
                     var action = swipes.TouchUp(Input.mousePosition.x, Input.mousePosition.y, Time.unscaledTime, Screen.width);
                     if (action.HasValue) session.Input(action.Value);
                 }
             }
 
+            // Escape is also the Android back button.
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) session.TogglePause();
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) session.Input(PlayerAction.SteerLeft);
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) session.Input(PlayerAction.SteerRight);
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow)) session.Input(PlayerAction.Jump);
