@@ -6,13 +6,13 @@ tags: [board]
 Ticket ids run RR-001 upwards. Update a ticket's `status` and this board together.
 
 ## In progress
+- [[RR-014 Pedalling rider on the rickshaw]]
 - [[RR-018 Art preview sheet for approval]]
 
 ## In review
 - [[RR-011 Professional HUD, pause and results]]
 - [[RR-012 High-quality settings for the S24 Ultra]]
 - [[RR-013 Living pedestrians]]
-- [[RR-014 Pedalling rider on the rickshaw]]
 
 ## To do
 - [[RR-015 Real buildings, open shops and Bangla signboards]]
