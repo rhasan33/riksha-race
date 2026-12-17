@@ -23,6 +23,7 @@ namespace RikshaRace.Logic
 
         public const float SpawnAhead = 70f;
         public const float DespawnBehind = -12f;
+        public const float FirstSpawnDistance = 2f;
         public const float MaxGap = 20f;
         public const float MinGap = 8f;
         public const float GapJitter = 6f;

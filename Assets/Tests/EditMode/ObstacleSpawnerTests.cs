@@ -11,20 +11,21 @@ namespace RikshaRace.Tests
         private static readonly IReadOnlyList<Obstacle> None = Array.Empty<Obstacle>();
 
         [Test]
-        public void SpawnsNothingBeforeTheFirstGap()
+        public void SpawnsTheFirstRowSoonAfterTheStart()
         {
             var spawner = new ObstacleSpawner(new Random(1));
-            Assert.IsEmpty(spawner.Update(Tuning.MaxGap - 1f, 0f, None));
+            Assert.IsEmpty(spawner.Update(Tuning.FirstSpawnDistance - 0.1f, 0f, None));
+            Assert.IsNotEmpty(spawner.Update(Tuning.FirstSpawnDistance, 0f, None));
         }
 
         [Test]
         public void SpawnsARowAheadOfTheRickshawAndSchedulesTheNext()
         {
             var spawner = new ObstacleSpawner(new Random(1));
-            var row = spawner.Update(Tuning.MaxGap, 0f, None);
+            var row = spawner.Update(Tuning.FirstSpawnDistance, 0f, None);
             Assert.IsNotEmpty(row);
             Assert.IsTrue(row.All(o => o.X == Tuning.SpawnAhead));
-            Assert.Greater(spawner.NextSpawnDistance, Tuning.MaxGap);
+            Assert.GreaterOrEqual(spawner.NextSpawnDistance, Tuning.FirstSpawnDistance + Tuning.MaxGap);
         }
 
         [Test]

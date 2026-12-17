@@ -33,8 +33,11 @@ namespace RikshaRace.Logic
             this.laneCount = laneCount;
         }
 
-        /// <summary>Distance travelled at which the next row of obstacles appears.</summary>
-        public float NextSpawnDistance { get; private set; } = Tuning.MaxGap;
+        /// <summary>
+        /// Distance travelled at which the next row of obstacles appears. The first row comes
+        /// almost straight away so there is traffic on screen from the start.
+        /// </summary>
+        public float NextSpawnDistance { get; private set; } = Tuning.FirstSpawnDistance;
 
         public IReadOnlyList<Obstacle> Update(float distance, float difficulty, IReadOnlyList<Obstacle> existing)
         {
