@@ -5,3 +5,4 @@ The 3D models in this folder are from Sketchfab and licensed under
 They are used unchanged unless noted.
 
 - `rickshaw`: [Rickshaw](https://sketchfab.com/3d-models/cf0ed3955bea45119ccacde916a6d54a) by [Sahjad Gaming Studio](https://sketchfab.com/reshmakhatoon78654), CC BY 4.0
+- `bus`: [City bus](https://sketchfab.com/3d-models/d1b260bf1af646d5a1f81921c7eae6f3) by [MaG80](https://sketchfab.com/MaG80), CC BY 4.0
