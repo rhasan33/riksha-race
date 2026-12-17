@@ -188,16 +188,44 @@ namespace RikshaRace.Game
             }
         }
 
+        /// <summary>
+        /// A krishnachura in bloom: a short trunk splitting into spreading limbs under a wide,
+        /// flat umbrella of feathery leaves and scarlet flowers, made of alpha-clipped leaf cards.
+        /// </summary>
         private void FlameTree(Transform seg, Vector3 at)
         {
-            Parts.Add(seg, PrimitiveType.Cylinder, lib.bark, at + new Vector3(0, 1.8f, 0), new Vector3(0.4f, 1.8f, 0.4f));
-            for (var c = 0; c < 7; c++)
+            var tree = Parts.Group("FlameTree", seg).transform;
+            tree.localPosition = at;
+            tree.localRotation = Quaternion.Euler(0, Rand(0f, 360f), 0);
+            var trunk = Rand(2.4f, 3.2f);
+            Parts.Add(tree, PrimitiveType.Cylinder, lib.bark, new Vector3(0, trunk / 2, 0), new Vector3(0.42f, trunk / 2, 0.42f));
+            var limbs = random.Next(3, 6);
+            for (var i = 0; i < limbs; i++)
             {
-                var m = c < 5 ? lib.flameFoliage : lib.foliage;
-                Parts.Add(seg, PrimitiveType.Sphere, m,
-                    at + new Vector3(Rand(-2f, 2f), 4.2f + Rand(-0.3f, 0.9f), Rand(-2f, 2f)),
-                    new Vector3(Rand(2.2f, 3.2f), Rand(1.0f, 1.5f), Rand(2.2f, 3.2f)));
+                var yaw = i * 360f / limbs + Rand(-20f, 20f);
+                var tilt = Rand(40f, 62f);
+                var length = Rand(2.2f, 3.0f);
+                var dir = Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(tilt, 0, 0) * Vector3.up;
+                var start = new Vector3(0, trunk - 0.2f, 0);
+                Parts.Add(tree, PrimitiveType.Cylinder, lib.bark, start + dir * length / 2,
+                    new Vector3(0.2f, length / 2, 0.2f), Quaternion.FromToRotation(Vector3.up, dir).eulerAngles);
             }
+
+            var canopy = new MeshBuilder();
+            var radius = Rand(3.8f, 4.8f);
+            var baseY = trunk + 1.3f;
+            for (var i = 0; i < 52; i++)
+            {
+                var angle = Rand(0f, Mathf.PI * 2f);
+                var r = radius * Mathf.Sqrt(Rand(0.03f, 1f));
+                var dome = 1f - (r / radius) * (r / radius);
+                var center = new Vector3(Mathf.Cos(angle) * r, baseY + dome * 1.5f + Rand(-0.3f, 0.3f), Mathf.Sin(angle) * r);
+                var size = Rand(1.9f, 2.7f);
+                var q = Quaternion.Euler(Rand(-75f, 75f), Rand(0f, 360f), Rand(-20f, 20f));
+                canopy.Face(lib.flameFoliage, center, q * Vector3.right * size, q * Vector3.up * size, 1f, new Rect(0, 0, 1, 1));
+            }
+
+            canopy.Build(tree, "Canopy");
         }
 
         /// <summary>A concrete flyover crossing high over the street on two rows of pillars.</summary>

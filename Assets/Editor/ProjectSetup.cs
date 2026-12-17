@@ -58,6 +58,12 @@ namespace RikshaRace.EditorTools
                     changed = true;
                 }
 
+                if (file == "flametree" && !importer.alphaIsTransparency)
+                {
+                    importer.alphaIsTransparency = true;
+                    changed = true;
+                }
+
                 // the AO map, and the grime detail map (URP doubles detail albedo, so it must be linear)
                 if ((file == "ao" || file == "grime") && importer.sRGBTexture)
                 {
@@ -227,6 +233,18 @@ namespace RikshaRace.EditorTools
             return m;
         }
 
+        /// <summary>Alpha-clipped and two-sided, for leaf cards.</summary>
+        private static void Cutout(Material m)
+        {
+            m.SetFloat("_AlphaClip", 1f);
+            m.SetFloat("_Cutoff", 0.45f);
+            m.EnableKeyword("_ALPHATEST_ON");
+            m.SetFloat("_Cull", 0f);
+            m.SetFloat("_ReceiveShadows", 1f);
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(m);
+        }
+
         private static void Glow(Material m, Color emission)
         {
             m.SetColor("_EmissionColor", emission);
@@ -317,7 +335,8 @@ namespace RikshaRace.EditorTools
             lib.lakeWater = Lit("LakeWater", Hex("#3d5a3a"), 0.95f, 0.05f);
             lib.railing = Lit("Railing", Hex("#2f6a8a"), 0.5f, 0.6f);
             lib.bridge = Lit("Bridge", Hex("#b9b4aa"), 0.15f, slot: "concrete", tiling: new Vector2(6f, 1.5f));
-            lib.flameFoliage = Lit("FlameFoliage", Hex("#d8361f"), 0.15f);
+            lib.flameFoliage = Drawn("FlameFoliage", "flametree", 0.15f, 0f);
+            Cutout(lib.flameFoliage);
             lib.laneMarking = Lit("LaneMarking", Hex("#e8e4d4"), 0.35f);
             lib.kerb = Lit("Kerb", Hex("#9c968a"), 0.2f, slot: "concrete", tiling: new Vector2(1f, 6f));
             lib.sidewalk = Lit("Sidewalk", Color.white, 0.2f, slot: "sidewalk", tiling: new Vector2(1.5f, 10f));
