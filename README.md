@@ -4,6 +4,8 @@ A side-scrolling endless runner for Android. Pedal a cycle rickshaw through
 Dhaka-style traffic, dodge buses, CNGs, cows, potholes and puddles, and see how
 far you get before your rickshaw is wrecked.
 
+![Title screen](docs/title.png)
+
 ![Gameplay](docs/screenshot.png)
 
 ## How to play
