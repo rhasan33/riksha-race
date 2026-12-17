@@ -32,11 +32,11 @@ class AudioTest(unittest.TestCase):
         return data
 
     def test_all_sounds_written(self):
-        expected = {"bell", "horn", "crash", "jump", "steer", "repair", "game_over", "music"}
+        expected = {"bell", "horn", "crash", "jump", "steer", "repair", "game_over", "bonus", "music"}
         self.assertEqual(expected, {f[:-4] for f in os.listdir(self.tmp.name)})
 
     def test_effects_are_short_audible_and_unclipped(self):
-        for name in ("bell", "horn", "crash", "jump", "steer", "repair", "game_over"):
+        for name in ("bell", "horn", "crash", "jump", "steer", "repair", "game_over", "bonus"):
             data = self.read(name)
             seconds = len(data) / gen_audio.RATE
             self.assertTrue(0.1 <= seconds <= 1.5, f"{name} lasts {seconds}s")

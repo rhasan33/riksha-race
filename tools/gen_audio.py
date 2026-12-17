@@ -102,6 +102,16 @@ def repair():
     return np.concatenate(out)
 
 
+def bonus():
+    """Score bonus: a short two-note coin chime with a shimmer."""
+    out = []
+    for f, secs in ((988, 0.07), (1319, 0.22)):
+        t = t_axis(secs)
+        tone = np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * 2.01 * f * t)
+        out.append(tone * env(len(t), 0.002, secs * 0.6))
+    return np.concatenate(out)
+
+
 def game_over():
     """Wreck: a descending, wobbling tone sliding into a final clunk."""
     t = t_axis(1.3)
@@ -189,7 +199,7 @@ def music():
 def main():
     effects = {
         "bell": bell, "horn": horn, "crash": crash, "jump": jump,
-        "steer": steer, "repair": repair, "game_over": game_over,
+        "steer": steer, "repair": repair, "game_over": game_over, "bonus": bonus,
     }
     for name, fn in effects.items():
         save(name, fn())
