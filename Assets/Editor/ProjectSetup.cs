@@ -440,10 +440,12 @@ namespace RikshaRace.EditorTools
             bloom.intensity.Override(0.5f);
             bloom.threshold.Override(1.0f);
             var colour = profile.Add<ColorAdjustments>(true);
-            colour.postExposure.Override(0.55f);
+            colour.postExposure.Override(0.3f);
             colour.contrast.Override(8f);
             colour.saturation.Override(14f);
             colour.colorFilter.Override(new Color(1f, 0.96f, 0.9f));
+            var balance = profile.Add<WhiteBalance>(true);
+            balance.temperature.Override(8f);
             var blur = profile.Add<MotionBlur>(true);
             blur.mode.Override(MotionBlurMode.CameraOnly);
             blur.quality.Override(MotionBlurQuality.Low);
@@ -582,11 +584,13 @@ namespace RikshaRace.EditorTools
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.94f, 0.84f);
-            sun.intensity = 2.4f;
+            // a low, warm late-afternoon sun from behind the rider's left: it lights the shop
+            // fronts on the right and throws long building shadows across the road
+            sun.color = new Color(1f, 0.86f, 0.7f);
+            sun.intensity = 2.9f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.7f;
-            sunGo.transform.rotation = Quaternion.Euler(58f, -35f, 0f);
+            sun.shadowStrength = 0.75f;
+            sunGo.transform.rotation = Quaternion.Euler(44f, 55f, 0f);
 
             var volumeGo = new GameObject("Post Processing");
             var volume = volumeGo.AddComponent<Volume>();
@@ -595,14 +599,15 @@ namespace RikshaRace.EditorTools
 
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.85f, 0.9f, 1f);
-            RenderSettings.ambientEquatorColor = new Color(0.75f, 0.72f, 0.66f);
-            RenderSettings.ambientGroundColor = new Color(0.42f, 0.38f, 0.34f);
+            RenderSettings.ambientSkyColor = new Color(0.8f, 0.88f, 1.05f);
+            RenderSettings.ambientEquatorColor = new Color(0.9f, 0.8f, 0.66f);
+            RenderSettings.ambientGroundColor = new Color(0.4f, 0.34f, 0.28f);
+            // Dhaka's dusty haze: warm, and thick enough to soften the far end of the street
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.9f, 0.87f, 0.8f);
-            RenderSettings.fogStartDistance = 70f;
-            RenderSettings.fogEndDistance = 160f;
+            RenderSettings.fogColor = new Color(0.9f, 0.8f, 0.68f);
+            RenderSettings.fogStartDistance = 45f;
+            RenderSettings.fogEndDistance = 200f;
             var sky = CreateSkybox();
             if (sky != null) RenderSettings.skybox = sky;
 
@@ -617,21 +622,26 @@ namespace RikshaRace.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
+        /// <summary>A procedural sky: blue overhead, fading to a warm dusty haze at the horizon.</summary>
         private static Material CreateSkybox()
         {
-            var hdri = AssetDatabase.FindAssets("t:Texture", new[] { $"{TexturesDir}/sky" })
-                .Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault();
-            if (hdri == null) return null;
             var path = $"{MaterialsDir}/Sky.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var shader = Shader.Find("Skybox/Procedural");
             if (m == null)
             {
-                m = new Material(Shader.Find("Skybox/Panoramic"));
+                m = new Material(shader);
                 AssetDatabase.CreateAsset(m, path);
             }
 
-            m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture>(hdri));
-            m.SetFloat("_Exposure", 1.1f);
+            m.shader = shader;
+            m.SetFloat("_SunDisk", 2f);
+            m.SetFloat("_SunSize", 0.05f);
+            m.SetFloat("_SunSizeConvergence", 4f);
+            m.SetFloat("_AtmosphereThickness", 1.05f);
+            m.SetColor("_SkyTint", new Color(0.52f, 0.6f, 0.72f));
+            m.SetColor("_GroundColor", new Color(0.62f, 0.55f, 0.48f));
+            m.SetFloat("_Exposure", 1.35f);
             EditorUtility.SetDirty(m);
             return m;
         }
