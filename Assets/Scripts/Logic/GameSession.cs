@@ -8,6 +8,7 @@ namespace RikshaRace.Logic
     {
         Ready,
         Playing,
+        Paused,
         Over,
     }
 
@@ -62,10 +63,25 @@ namespace RikshaRace.Logic
                 case Phase.Playing:
                     World.Perform(action);
                     break;
+                case Phase.Paused:
+                    Phase = Phase.Playing;
+                    break;
                 case Phase.Over:
                     if (TimeOver >= RestartDelay) Restart();
                     break;
             }
+        }
+
+        /// <summary>Freezes a run in progress. The next touch, or <see cref="TogglePause"/>, resumes it.</summary>
+        public void Pause()
+        {
+            if (Phase == Phase.Playing) Phase = Phase.Paused;
+        }
+
+        public void TogglePause()
+        {
+            if (Phase == Phase.Paused) Phase = Phase.Playing;
+            else Pause();
         }
 
         private void Restart()

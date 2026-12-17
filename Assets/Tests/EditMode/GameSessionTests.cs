@@ -119,5 +119,36 @@ namespace RikshaRace.Tests
             Assert.IsFalse(s.IsNewRecord);
             Assert.AreEqual(1_000_000, s.Best);
         }
+
+        [Test]
+        public void PausingFreezesTheRunUntilTheNextTouch()
+        {
+            session.Input(PlayerAction.Jump);
+            session.Update(0.5f);
+            session.Pause();
+            Assert.AreEqual(Phase.Paused, session.Phase);
+            var distance = session.World.Distance;
+            Assert.IsEmpty(session.Update(1f).Events);
+            Assert.AreEqual(distance, session.World.Distance);
+
+            session.Input(PlayerAction.Jump);
+            Assert.AreEqual(Phase.Playing, session.Phase);
+            Assert.IsFalse(session.World.Rickshaw.IsAirborne, "the resuming tap does not jump");
+        }
+
+        [Test]
+        public void TogglePauseSwitchesBackAndForthOnlyWhilePlaying()
+        {
+            session.TogglePause();
+            Assert.AreEqual(Phase.Ready, session.Phase, "nothing to pause on the title screen");
+            session.Input(PlayerAction.Jump);
+            session.TogglePause();
+            Assert.AreEqual(Phase.Paused, session.Phase);
+            session.TogglePause();
+            Assert.AreEqual(Phase.Playing, session.Phase);
+            Wreck();
+            session.Pause();
+            Assert.AreEqual(Phase.Over, session.Phase, "a finished run cannot be paused");
+        }
     }
 }
