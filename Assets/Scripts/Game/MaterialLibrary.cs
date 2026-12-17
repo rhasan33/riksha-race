@@ -13,6 +13,10 @@ namespace RikshaRace.Game
         public Material asphalt;
         public Material asphaltPatch;
         public Material manhole;
+        public Material lakeWater;
+        public Material railing;
+        public Material bridge;
+        public Material flameFoliage;
         public Material laneMarking;
         public Material kerb;
         public Material sidewalk;

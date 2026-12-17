@@ -11,7 +11,27 @@ namespace RikshaRace.Game
     {
         public const float LaneWidth = 3.2f;
         public const float SegmentLength = 24f;
-        private const int SegmentCount = 9;
+        private const int SegmentCount = 12;
+
+        private enum Kind
+        {
+            City,
+            Flyover,
+            Lake,
+        }
+
+        /// <summary>
+        /// The order segments are built in: mostly city blocks, a stretch of lakeside like
+        /// Hatirjheel, and flyovers crossing overhead.
+        /// </summary>
+        private static readonly Kind[] Pattern =
+        {
+            Kind.City, Kind.City, Kind.Flyover, Kind.City, Kind.City, Kind.Lake,
+            Kind.Lake, Kind.Lake, Kind.City, Kind.Flyover, Kind.City, Kind.City,
+        };
+        private const float RoadHalfWidth = LaneWidth * 1.5f + 0.6f;
+        private const float FootpathWidth = 3.2f;
+        private const float BuildingLine = RoadHalfWidth + FootpathWidth;
 
         private readonly MaterialLibrary lib;
         private readonly ModelLibrary real;
@@ -67,6 +87,7 @@ namespace RikshaRace.Game
             }
 
             RoadWear(seg, index);
+            var kind = Pattern[index % Pattern.Length];
 
             foreach (var side in new[] { -1f, 1f })
             {
@@ -74,9 +95,17 @@ namespace RikshaRace.Game
                 Parts.Box(seg, lib.kerb, new Vector3(side * (RoadHalfWidth + 0.1f), 0.1f, mid), new Vector3(0.25f, 0.2f, SegmentLength));
                 Parts.Add(seg, PrimitiveType.Quad, lib.sidewalk, new Vector3(side * (RoadHalfWidth + FootpathWidth / 2), 0.2f, mid),
                     new Vector3(FootpathWidth, SegmentLength, 1), new Vector3(90, 0, 0), false);
+                if (kind == Kind.Lake && side > 0)
+                {
+                    Lakeside(seg);
+                    continue;
+                }
+
                 Buildings(seg, side);
                 StreetFurniture(seg, side);
             }
+
+            if (kind == Kind.Flyover) Flyover(seg);
 
             return seg;
         }
@@ -110,6 +139,64 @@ namespace RikshaRace.Game
             if (index % 4 == 1)
                 for (var x = -RoadHalfWidth + 0.8f; x < RoadHalfWidth - 0.6f; x += 0.9f)
                     Parts.Box(seg, lib.laneMarking, new Vector3(x + 0.25f, 0.006f, 4f), new Vector3(0.5f, 0.01f, 3f), default, false);
+        }
+
+        /// <summary>A lake with a railing and flowering trees on the right, city across the water.</summary>
+        private void Lakeside(Transform seg)
+        {
+            const float edge = RoadHalfWidth + FootpathWidth;
+            const float mid = SegmentLength / 2f;
+            Parts.Add(seg, PrimitiveType.Quad, lib.lakeWater, new Vector3(edge + 40f, -0.6f, mid),
+                new Vector3(80f, SegmentLength, 1), new Vector3(90, 0, 0), false);
+            Parts.Box(seg, lib.kerb, new Vector3(edge + 0.2f, -0.2f, mid), new Vector3(0.4f, 0.8f, SegmentLength));
+            // railing: top rail and posts
+            Parts.Box(seg, lib.railing, new Vector3(edge - 0.1f, 1.0f, mid), new Vector3(0.06f, 0.06f, SegmentLength));
+            Parts.Box(seg, lib.railing, new Vector3(edge - 0.1f, 0.6f, mid), new Vector3(0.04f, 0.04f, SegmentLength));
+            for (var z = 0.5f; z < SegmentLength; z += 2f)
+                Parts.Box(seg, lib.railing, new Vector3(edge - 0.1f, 0.6f, z), new Vector3(0.06f, 0.8f, 0.06f));
+
+            // krishnachura trees along the walkway
+            for (var z = 3f; z < SegmentLength; z += Rand(7f, 10f))
+                FlameTree(seg, new Vector3(edge - 1.2f, 0.2f, z));
+
+            // tall buildings across the lake, softened by haze
+            for (var z = -4f; z < SegmentLength; z += Rand(10f, 16f))
+            {
+                var h = Rand(25f, 60f);
+                var w = Rand(9f, 14f);
+                var x = edge + Rand(70f, 90f);
+                Parts.Box(seg, Parts.Pick(lib.facades, random, lib.white), new Vector3(x, h / 2 - 0.6f, z), new Vector3(Rand(10f, 16f), h, w));
+            }
+        }
+
+        private void FlameTree(Transform seg, Vector3 at)
+        {
+            Parts.Add(seg, PrimitiveType.Cylinder, lib.bark, at + new Vector3(0, 1.8f, 0), new Vector3(0.4f, 1.8f, 0.4f));
+            for (var c = 0; c < 7; c++)
+            {
+                var m = c < 5 ? lib.flameFoliage : lib.foliage;
+                Parts.Add(seg, PrimitiveType.Sphere, m,
+                    at + new Vector3(Rand(-2f, 2f), 4.2f + Rand(-0.3f, 0.9f), Rand(-2f, 2f)),
+                    new Vector3(Rand(2.2f, 3.2f), Rand(1.0f, 1.5f), Rand(2.2f, 3.2f)));
+            }
+        }
+
+        /// <summary>A concrete flyover crossing high over the street on two rows of pillars.</summary>
+        private void Flyover(Transform seg)
+        {
+            const float deckY = 9f;
+            const float z = SegmentLength / 2f;
+            const float span = 70f;
+            Parts.Box(seg, lib.bridge, new Vector3(0, deckY, z), new Vector3(span, 1.4f, 12f), new Vector3(0, 8f, 0));
+            Parts.Box(seg, lib.bridge, new Vector3(0, deckY + 1.1f, z - 5.8f), new Vector3(span, 0.9f, 0.4f), new Vector3(0, 8f, 0));
+            Parts.Box(seg, lib.bridge, new Vector3(0, deckY + 1.1f, z + 5.8f), new Vector3(span, 0.9f, 0.4f), new Vector3(0, 8f, 0));
+            Parts.Box(seg, lib.railing, new Vector3(0, deckY + 0.15f, z), new Vector3(span, 0.3f, 12.2f), new Vector3(0, 8f, 0));
+            foreach (var side in new[] { -1f, 1f })
+            {
+                var px = side * (RoadHalfWidth + 1.6f);
+                Parts.Box(seg, lib.bridge, new Vector3(px, deckY / 2, z + side * 0.2f), new Vector3(1.6f, deckY, 2.2f));
+                Parts.Box(seg, lib.bridge, new Vector3(px, deckY - 0.9f, z), new Vector3(3.6f, 0.8f, 10f));
+            }
         }
 
         private float Rand(float min, float max) => min + (float)random.NextDouble() * (max - min);
