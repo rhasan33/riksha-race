@@ -433,7 +433,7 @@ namespace RikshaRace.EditorTools
             var game = new GameObject("Game").AddComponent<GameBootstrap>();
             game.materials = library;
             game.realModels = realModels;
-            game.soundEffects = new[] { "bell", "horn", "crash", "jump", "repair", "game_over" }
+            game.soundEffects = new[] { "bell", "horn", "crash", "jump", "repair", "game_over", "bonus" }
                 .Select(n => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/{n}.wav")).ToArray();
             game.music = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/music.wav");
 
