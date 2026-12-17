@@ -326,7 +326,8 @@ namespace RikshaRace.EditorTools
         /// <summary>
         /// Fills the model library from Assets/Models/&lt;slot&gt;/. A slot folder holds one model
         /// file (glb, gltf, fbx or obj) and optionally yaw.txt with the degrees to turn it so it
-        /// faces +Z. trees/ and pedestrians/ hold one sub-folder per model.
+        /// faces +Z, and recolor.txt to change one of its colours (see <see cref="ModelRecolor"/>).
+        /// trees/ and pedestrians/ hold one sub-folder per model.
         /// </summary>
         private static ModelLibrary CreateModelLibrary()
         {
@@ -364,6 +365,12 @@ namespace RikshaRace.EditorTools
                     System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var yaw))
                 entry.yaw = yaw;
             if (entry.prefab == null) Debug.LogWarning($"Could not load a model from {file}");
+            else if (ModelRecolor.TryReadRule(dir, out var from, out var to))
+            {
+                var slot = dir.Replace('\\', '/').Substring(ModelsDir.Length).Trim('/');
+                entry.prefab = ModelRecolor.Apply(entry.prefab, file.Replace('\\', '/'), $"{GeneratedDir}/Models/{slot}", from, to);
+            }
+
             return entry;
         }
 
