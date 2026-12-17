@@ -19,6 +19,7 @@ namespace RikshaRace.Logic
         Jump,
         Repair,
         GameOver,
+        Bonus,
     }
 
     /// <summary>
@@ -115,6 +116,10 @@ namespace RikshaRace.Logic
                 case GameEventType.Hit: return Sfx.Crash;
                 case GameEventType.Repaired: return Sfx.Repair;
                 case GameEventType.Wrecked: return Sfx.GameOver;
+                case GameEventType.NearMiss:
+                case GameEventType.JumpedOver:
+                case GameEventType.CleanRide:
+                    return Sfx.Bonus;
                 default: throw new ArgumentOutOfRangeException(nameof(e));
             }
         }

@@ -49,6 +49,9 @@ namespace RikshaRace.Tests
             Assert.AreEqual(Sfx.Crash, GameSession.SoundFor(GameEvent.Hit(ObstacleKind.Cow, 10f)));
             Assert.AreEqual(Sfx.Repair, GameSession.SoundFor(GameEvent.Repaired));
             Assert.AreEqual(Sfx.GameOver, GameSession.SoundFor(GameEvent.Wrecked));
+            Assert.AreEqual(Sfx.Bonus, GameSession.SoundFor(GameEvent.NearMiss(ObstacleKind.Bus, 50)));
+            Assert.AreEqual(Sfx.Bonus, GameSession.SoundFor(GameEvent.JumpedOver(ObstacleKind.Cow, 75)));
+            Assert.AreEqual(Sfx.Bonus, GameSession.SoundFor(GameEvent.CleanRide(200)));
         }
 
         [Test]
