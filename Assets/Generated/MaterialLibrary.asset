@@ -50,6 +50,11 @@ MonoBehaviour:
   tubeLight: {fileID: 2100000, guid: cd0c5d5ad47f54c828caf967bb9502d6, type: 2}
   awning: {fileID: 2100000, guid: 04fee7ee1fc3e44d7abc508d758ea963, type: 2}
   cloth: {fileID: 2100000, guid: 0b84c159519fc4440adfc1b5200e772c, type: 2}
+  riderLungi: {fileID: 2100000, guid: 72b4793391977480d94d6b3ef7ec500e, type: 2}
+  riderFace: {fileID: 2100000, guid: fd10f0342d92546118d1aff30581bd87, type: 2}
+  riderSkin: {fileID: 2100000, guid: 6c7396357a4e940b28754d74a81e399e, type: 2}
+  riderHair: {fileID: 2100000, guid: dd444be670e70493299b3481f2ee134f, type: 2}
+  riderShirt: {fileID: 2100000, guid: 554ed54f921c14341befcecceba2d5d7, type: 2}
   clothShop: {fileID: 2100000, guid: 29fccd5777705455ebd7b1766bfbe750, type: 2}
   grille: {fileID: 2100000, guid: 7f3cc364791d140a393b6a17ca5a0f4e, type: 2}
   rust: {fileID: 2100000, guid: 36f9d97bec804444dbdc9b07a629d555, type: 2}
