@@ -12,7 +12,31 @@ namespace RikshaRace.Game
         [Tooltip("Degrees to turn the model about Y so its front faces +Z.")]
         public float yaw;
 
+        [Tooltip("Animation clips that came with the model, if any.")]
+        public AnimationClip[] clips = Array.Empty<AnimationClip>();
+
+        [Tooltip("What each clip is: \"walk\" or \"idle\".")]
+        public string[] clipRoles = Array.Empty<string>();
+
+        [Tooltip("For walk clips, the metres per second the stride covers.")]
+        public float[] clipSpeeds = Array.Empty<float>();
+
         public bool IsSet => prefab != null;
+
+        /// <summary>Index of the walk clip, or -1.</summary>
+        public int WalkClip => Array.IndexOf(clipRoles, "walk");
+
+        /// <summary>Indices of the idle clips.</summary>
+        public int[] IdleClips
+        {
+            get
+            {
+                var list = new System.Collections.Generic.List<int>();
+                for (var i = 0; i < clipRoles.Length; i++)
+                    if (clipRoles[i] == "idle") list.Add(i);
+                return list.ToArray();
+            }
+        }
     }
 
     /// <summary>

@@ -422,13 +422,60 @@ namespace RikshaRace.EditorTools
                     System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var yaw))
                 entry.yaw = yaw;
             if (entry.prefab == null) Debug.LogWarning($"Could not load a model from {file}");
-            else if (ModelRecolor.TryReadRule(dir, out var from, out var to))
+            else ReadClips(entry, dir, file.Replace('\\', '/'));
+            if (entry.prefab != null && ModelRecolor.TryReadRule(dir, out var from, out var to))
             {
                 var slot = dir.Replace('\\', '/').Substring(ModelsDir.Length).Trim('/');
                 entry.prefab = ModelRecolor.Apply(entry.prefab, file.Replace('\\', '/'), $"{GeneratedDir}/Models/{slot}", from, to);
             }
 
             return entry;
+        }
+
+        /// <summary>
+        /// Picks up the model's animation clips. A clips.txt beside the model lists the ones to use,
+        /// one per line as "walk &lt;metres per second&gt; &lt;clip name&gt;" or "idle &lt;clip name&gt;";
+        /// without it every clip is an idle.
+        /// </summary>
+        private static void ReadClips(ModelEntry entry, string dir, string file)
+        {
+            var all = AssetDatabase.LoadAllAssetsAtPath(file).OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__preview__")).OrderBy(c => c.name).ToArray();
+            var listFile = Path.Combine(dir, "clips.txt");
+            if (!File.Exists(listFile))
+            {
+                entry.clips = all;
+                entry.clipRoles = all.Select(_ => "idle").ToArray();
+                entry.clipSpeeds = all.Select(_ => 0f).ToArray();
+                return;
+            }
+
+            var clips = new System.Collections.Generic.List<AnimationClip>();
+            var roles = new System.Collections.Generic.List<string>();
+            var speeds = new System.Collections.Generic.List<float>();
+            foreach (var raw in File.ReadAllLines(listFile))
+            {
+                var line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                var parts = line.Split(new[] { ' ' }, line.StartsWith("walk") ? 3 : 2);
+                var clipName = parts[parts.Length - 1];
+                var clip = all.FirstOrDefault(c => c.name == clipName);
+                if (clip == null)
+                {
+                    Debug.LogWarning($"{listFile}: no clip named '{clipName}'");
+                    continue;
+                }
+
+                clips.Add(clip);
+                roles.Add(parts[0]);
+                speeds.Add(parts[0] == "walk"
+                    ? float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)
+                    : 0f);
+            }
+
+            entry.clips = clips.ToArray();
+            entry.clipRoles = roles.ToArray();
+            entry.clipSpeeds = speeds.ToArray();
         }
 
         private static ModelEntry[] Entries(string dir) =>
