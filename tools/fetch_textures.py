@@ -6,9 +6,12 @@ and records where each came from in Assets/Textures/CREDITS.md. All Poly Haven a
 CC0 (public domain), so no attribution is required; the credits file is a courtesy.
 Uses only the Python standard library.
 """
+import http.client
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 
 API = "https://api.polyhaven.com"
@@ -30,18 +33,31 @@ TEXTURE_SLOTS = {
 }
 SKY_KEYWORDS = ["kloofendal", "sunset", "evening", "sky"]
 
-MAPS = {"albedo": ["Diffuse", "diff"], "normal": ["nor_gl"], "ao": ["AO", "ao"]}
+MAPS = {"albedo": ["Diffuse", "diff", "col_01"], "normal": ["nor_gl"], "ao": ["AO", "ao"]}
+
+
+def fetch(url, timeout, attempts=5):
+    """Read a URL fully, retrying dropped or truncated responses with backoff."""
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=timeout) as r:
+                return r.read()
+        except (http.client.IncompleteRead, urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            if attempt == attempts - 1:
+                raise
+            print(f"retrying {url}: {e!r}", file=sys.stderr)
+            time.sleep(2 ** attempt)
 
 
 def get_json(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60) as r:
-        return json.load(r)
+    return json.loads(fetch(url, 60))
 
 
 def download(url, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=300) as r, open(path, "wb") as f:
-        f.write(r.read())
+    data = fetch(url, 300)
+    with open(path, "wb") as f:
+        f.write(data)
 
 
 def choose(assets, keywords, taken):
