@@ -20,6 +20,7 @@ namespace RikshaRace.Logic
 
         public int LaneCount { get; }
         public Rickshaw Rickshaw { get; }
+        public ScoreKeeper Scoring { get; } = new ScoreKeeper();
         public IReadOnlyList<Obstacle> Obstacles => obstacles;
 
         public float Elapsed { get; private set; }
@@ -35,8 +36,11 @@ namespace RikshaRace.Logic
 
         public float Speed => slowdownFor > 0f ? CruiseSpeed * Tuning.HitSlowdownFactor : CruiseSpeed;
 
-        /// <summary>One point per metre travelled.</summary>
-        public int Score => (int)Distance;
+        /// <summary>Points for the run: distance plus bonuses, times the combo multiplier.</summary>
+        public int Score => Scoring.Points;
+
+        /// <summary>Whole metres ridden.</summary>
+        public int Metres => (int)Distance;
 
         /// <summary>Applies a player action immediately; its event is reported by the next <see cref="Update"/>.</summary>
         public void Perform(PlayerAction action)
@@ -65,10 +69,13 @@ namespace RikshaRace.Logic
             var currentSpeed = Speed;
             Elapsed += dt;
             Distance += currentSpeed * dt;
+            var cleanBonus = Scoring.Travel(currentSpeed * dt, dt);
+            if (cleanBonus > 0) events.Add(GameEvent.CleanRide(cleanBonus));
             if (slowdownFor > 0f) slowdownFor = Math.Max(0f, slowdownFor - dt);
 
             Rickshaw.Update(dt);
             foreach (var o in obstacles) o.Advance(currentSpeed, dt);
+            ScorePassedObstacles(events);
             obstacles.RemoveAll(o => o.Front < Tuning.DespawnBehind || o.X > Tuning.SpawnAhead * 2f);
             obstacles.AddRange(spawner.Update(Distance, Difficulty, obstacles));
 
@@ -84,6 +91,7 @@ namespace RikshaRace.Logic
                 else if (Rickshaw.TakeDamage(o.Spec.Damage))
                 {
                     o.Consumed = true;
+                    Scoring.Hit();
                     slowdownFor = Tuning.HitSlowdownTime;
                     events.Add(GameEvent.Hit(o.Kind, Rickshaw.Damage));
                     if (Rickshaw.IsWrecked)
@@ -95,6 +103,26 @@ namespace RikshaRace.Logic
             }
 
             return events;
+        }
+
+        /// <summary>
+        /// Rewards hazards the rickshaw just got past: a near miss for one in the next lane, a
+        /// jump for a jumpable one in its own lane. Nothing counts while recovering from a hit.
+        /// </summary>
+        private void ScorePassedObstacles(List<GameEvent> events)
+        {
+            const float half = Tuning.RickshawLength / 2f;
+            foreach (var o in obstacles)
+            {
+                if (o.Passed || o.Front >= -half) continue;
+                o.Passed = true;
+                if (o.Consumed || o.Spec.IsPickup || Rickshaw.IsInvulnerable || IsOver) continue;
+                var gap = Math.Abs(o.Lane - Rickshaw.OccupiedLane);
+                if (gap == 1)
+                    events.Add(GameEvent.NearMiss(o.Kind, Scoring.Award(ScoreKeeper.NearMissPoints)));
+                else if (gap == 0 && o.Spec.Jumpable)
+                    events.Add(GameEvent.JumpedOver(o.Kind, Scoring.Award(ScoreKeeper.JumpPoints)));
+            }
         }
 
         /// <summary>Puts an obstacle on the road. Used by tests.</summary>

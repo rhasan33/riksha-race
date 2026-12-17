@@ -64,7 +64,7 @@ namespace RikshaRace.Tests
                 t += dt;
             }
 
-            Assert.IsFalse(world.IsOver, $"wrecked after {t:F1}s at {world.Score} m");
+            Assert.IsFalse(world.IsOver, $"wrecked after {t:F1}s at {world.Metres} m");
         }
     }
 }

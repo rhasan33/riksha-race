@@ -73,6 +73,9 @@ namespace RikshaRace.Logic
         /// <summary>Set once the obstacle has hit the rickshaw or been collected.</summary>
         public bool Consumed { get; set; }
 
+        /// <summary>Set once the obstacle has gone past the rickshaw.</summary>
+        public bool Passed { get; set; }
+
         public float Front => X + Spec.Length;
 
         public void Advance(float playerSpeed, float dt)

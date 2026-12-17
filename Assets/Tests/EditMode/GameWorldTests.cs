@@ -16,6 +16,7 @@ namespace RikshaRace.Tests
             world.Update(1f);
             Assert.AreEqual(Tuning.StartSpeed, world.Distance, 1e-3f);
             Assert.AreEqual(10, world.Score);
+            Assert.AreEqual(10, world.Metres);
         }
 
         [Test]
@@ -146,6 +147,66 @@ namespace RikshaRace.Tests
             world.Place(cow);
             world.Run(3f);
             CollectionAssert.DoesNotContain(world.Obstacles, cow);
+        }
+
+        private const float Half = Tuning.RickshawLength / 2f;
+
+        /// <summary>An obstacle whose front is just about to pass the rickshaw's rear.</summary>
+        private static Obstacle AboutToPass(ObstacleKind kind, int lane) =>
+            new Obstacle(kind, lane, -Half - ObstacleSpec.Of(kind).Length + 0.01f);
+
+        [Test]
+        public void PassingTrafficInTheNextLaneIsANearMiss()
+        {
+            var world = NewWorld();
+            world.Place(AboutToPass(ObstacleKind.Bus, 0));
+            var events = world.Update(0.01f);
+            CollectionAssert.Contains(events, GameEvent.NearMiss(ObstacleKind.Bus, ScoreKeeper.NearMissPoints));
+            Assert.AreEqual(1, world.Scoring.Combo);
+            Assert.IsEmpty(world.Update(0.01f).Where(e => e.Type == GameEventType.NearMiss), "scored once");
+        }
+
+        [Test]
+        public void TrafficTwoLanesAwayIsNotANearMiss()
+        {
+            var world = NewWorld();
+            world.Perform(PlayerAction.SteerLeft);
+            world.Run(1f);
+            world.Place(AboutToPass(ObstacleKind.Bus, 2));
+            Assert.IsFalse(world.Update(0.01f).Any(e => e.Type == GameEventType.NearMiss));
+        }
+
+        [Test]
+        public void JumpingOverAHazardScores()
+        {
+            var world = NewWorld();
+            world.Perform(PlayerAction.Jump);
+            world.Place(AboutToPass(ObstacleKind.Pothole, 1));
+            var events = world.Update(0.01f);
+            CollectionAssert.Contains(events, GameEvent.JumpedOver(ObstacleKind.Pothole, ScoreKeeper.JumpPoints));
+            Assert.AreEqual(0f, world.Rickshaw.Damage);
+        }
+
+        [Test]
+        public void NothingScoresWhileRecoveringFromAHit()
+        {
+            var world = NewWorld();
+            world.Place(new Obstacle(ObstacleKind.Cng, 1, 0.5f));
+            world.Update(0.01f);
+            Assert.IsTrue(world.Rickshaw.IsInvulnerable);
+            world.Place(AboutToPass(ObstacleKind.Bus, 0));
+            Assert.IsFalse(world.Update(0.01f).Any(e => e.Type == GameEventType.NearMiss));
+            Assert.AreEqual(0, world.Scoring.Combo);
+        }
+
+        [Test]
+        public void RidingCleanEarnsABonus()
+        {
+            var world = NewWorld();
+            // One long step: new obstacles spawn far ahead, so nothing is hit.
+            var events = world.Update(30f);
+            Assert.IsTrue(events.Any(e => e.Type == GameEventType.CleanRide));
+            Assert.Greater(world.Score, world.Metres);
         }
     }
 }
