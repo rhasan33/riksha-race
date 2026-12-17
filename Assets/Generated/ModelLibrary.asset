@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa1fd806db1f946e6824bab4a1c55b8c, type: 3}
+  m_Name: ModelLibrary
+  m_EditorClassIdentifier: RikshaRace.Game::RikshaRace.Game.ModelLibrary
+  rickshaw:
+    prefab: {fileID: -6689036041284674117, guid: d5ab23276a3b1487a87437a0b254dd6c, type: 3}
+    yaw: -90
+  bus:
+    prefab: {fileID: -6689036041284674117, guid: 08e56a7d24beb40cdb92f84562ad7e93, type: 3}
+    yaw: 0
+  cng:
+    prefab: {fileID: 5920467250440325585, guid: 467e2b668127d4dfda1301a8a2652f5e, type: 3}
+    yaw: 0
+  cow:
+    prefab: {fileID: -6689036041284674117, guid: 730c039e042f345779dcf3f6611c1654, type: 3}
+    yaw: -90
+  trees:
+  - prefab: {fileID: -6689036041284674117, guid: b647363b61eff499a96fa2da57b03ca8, type: 3}
+    yaw: 0
+  pedestrians:
+  - prefab: {fileID: 8128668236925612103, guid: 975c517989899416ca83da70ebb8562c, type: 3}
+    yaw: 0
