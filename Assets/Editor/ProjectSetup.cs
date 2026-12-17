@@ -70,6 +70,14 @@ namespace RikshaRace.EditorTools
                     changed = true;
                 }
 
+                // the chase camera sees the road and footpaths at grazing angles
+                if (importer.anisoLevel != 8 || !importer.mipmapEnabled)
+                {
+                    importer.anisoLevel = 8;
+                    importer.mipmapEnabled = true;
+                    changed = true;
+                }
+
                 if (changed) importer.SaveAndReimport();
             }
         }
@@ -93,12 +101,21 @@ namespace RikshaRace.EditorTools
                 AssetDatabase.CreateAsset(asset, assetPath);
             }
 
+            // tuned for flagship phones (Galaxy S24 Ultra class): crisp soft shadows out to the
+            // horizon, 4x MSAA at native resolution and ambient occlusion
             asset.supportsHDR = true;
             asset.msaaSampleCount = 4;
-            asset.shadowDistance = 90f;
-            asset.shadowCascadeCount = 2;
+            asset.shadowDistance = 120f;
+            asset.shadowCascadeCount = 3;
+            asset.cascade3Split = new Vector2(0.12f, 0.4f);
+            asset.mainLightShadowmapResolution = 4096;
             asset.renderScale = 1f;
+            var so = new SerializedObject(asset);
+            so.FindProperty("m_SoftShadowsSupported").boolValue = true;
+            so.FindProperty("m_SoftShadowQuality").intValue = (int)SoftShadowQuality.High;
+            so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
+            AddAmbientOcclusion(asset);
 
             GraphicsSettings.defaultRenderPipeline = asset;
             var current = QualitySettings.GetQualityLevel();
@@ -110,6 +127,36 @@ namespace RikshaRace.EditorTools
 
             QualitySettings.SetQualityLevel(current, false);
             return asset;
+        }
+
+        /// <summary>Adds a screen-space ambient occlusion feature to the renderer, once.</summary>
+        private static void AddAmbientOcclusion(UniversalRenderPipelineAsset asset)
+        {
+            var path = $"{SettingsDir}/URP_Renderer.asset";
+            var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
+            if (renderer == null || renderer.rendererFeatures.Any(f => f is ScreenSpaceAmbientOcclusion)) return;
+
+            var ssao = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
+            ssao.name = "SSAO";
+            AssetDatabase.AddObjectToAsset(ssao, renderer);
+            var feature = new SerializedObject(ssao);
+            feature.FindProperty("m_Settings.Intensity").floatValue = 1.2f;
+            feature.FindProperty("m_Settings.Radius").floatValue = 0.3f;
+            feature.FindProperty("m_Settings.DirectLightingStrength").floatValue = 0.2f;
+            feature.FindProperty("m_Settings.Falloff").floatValue = 60f;
+            feature.ApplyModifiedPropertiesWithoutUndo();
+
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ssao, out _, out long localId);
+            var data = new SerializedObject(renderer);
+            var features = data.FindProperty("m_RendererFeatures");
+            var map = data.FindProperty("m_RendererFeatureMap");
+            features.arraySize++;
+            features.GetArrayElementAtIndex(features.arraySize - 1).objectReferenceValue = ssao;
+            map.arraySize++;
+            map.GetArrayElementAtIndex(map.arraySize - 1).longValue = localId;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(renderer);
+            AssetDatabase.SaveAssets();
         }
 
         // ------------------------------------------------------------------ materials
