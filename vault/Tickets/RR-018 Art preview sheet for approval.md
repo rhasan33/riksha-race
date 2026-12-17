@@ -26,3 +26,4 @@ Sheet of signboards, facades, characters and the rider for the owner to approve 
 - 2026-12-17: ticket created.
 - 2026-12-17: Preview 1 (rider, people, quality) sent for approval. Preview 2 (buildings, shops, signboards, trees, sky) next.
 - 2026-12-17: Preview 2 (buildings, shops, signboards, trees, sky) sent; preview 1 still awaiting approval.
+- 2026-12-17: Preview 2 approved. Preview 1 waits on the rider rework (RR-014).
