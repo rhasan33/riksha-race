@@ -294,3 +294,80 @@ save("flametree", width: 512, height: 512) { c in
         }
     }
 }
+
+// ------------------------------------------------------------------ rickshaw puller's lungi
+// A classic Bangladeshi checked lungi: deep blue and green squares crossed by thin white and
+// maroon stripes, woven (warp and weft both show), a little faded by the sun.
+save("lungi", width: 512, height: 512) { c in
+    c.setFillColor(rgb(0x1f3f73).cgColor)
+    c.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
+    // the check repeats four times across the texture
+    let bands: [(CGFloat, CGFloat, UInt32, CGFloat)] = [
+        (0, 52, 0x2a6a4a, 0.55), (52, 6, 0xf1ede2, 0.9), (64, 10, 0x7a1f2b, 0.8),
+        (80, 4, 0xf1ede2, 0.9), (96, 22, 0x14284d, 0.6),
+    ]
+    for repeatIndex in 0..<4 {
+        let o = CGFloat(repeatIndex) * 128
+        for (start, width, colour, alpha) in bands {
+            c.setFillColor(rgb(colour, alpha).cgColor)
+            c.fill(CGRect(x: o + start, y: 0, width: width, height: 512))
+            c.fill(CGRect(x: 0, y: o + start, width: 512, height: width))
+        }
+    }
+    // weave: fine diagonal twill lines
+    c.setStrokeColor(NSColor(white: 0, alpha: 0.08).cgColor)
+    c.setLineWidth(1)
+    var x: CGFloat = -512
+    while x < 512 {
+        c.move(to: CGPoint(x: x, y: 0)); c.addLine(to: CGPoint(x: x + 512, y: 512))
+        x += 3
+    }
+    c.strokePath()
+    // sun fade
+    for _ in 0..<60 {
+        c.setFillColor(NSColor(white: 1, alpha: r(0.02, 0.05)).cgColor)
+        c.fillEllipse(in: CGRect(x: r(-60, 512), y: r(-60, 512), width: r(40, 160), height: r(40, 160)))
+    }
+}
+
+// ------------------------------------------------------------------ the puller's face
+// The rider model's face texture, made younger and Bangladeshi: the white eyebrows and
+// moustache become black, and the skin is tanned to a warm brown.
+do {
+    let glb = try Data(contentsOf: URL(fileURLWithPath: "Assets/Models/pedestrians/old_man/model.glb"))
+    let jsonLength = Int(glb.subdata(in: 12..<16).withUnsafeBytes { $0.load(as: UInt32.self) })
+    let json = try JSONSerialization.jsonObject(with: glb.subdata(in: 20..<(20 + jsonLength))) as! [String: Any]
+    let binStart = 20 + jsonLength + 8
+    let images = json["images"] as! [[String: Any]]
+    let views = json["bufferViews"] as! [[String: Any]]
+    let view = views[images[0]["bufferView"] as! Int]
+    let offset = binStart + ((view["byteOffset"] as? Int) ?? 0)
+    let bytes = glb.subdata(in: offset..<(offset + (view["byteLength"] as! Int)))
+    let source = NSBitmapImageRep(data: bytes)!
+    let w = source.pixelsWide, h = source.pixelsHigh
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h, bitsPerSample: 8,
+                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                               bytesPerRow: 0, bitsPerPixel: 0)!
+    let tan: (CGFloat, CGFloat, CGFloat) = (0.62, 0.42, 0.3)
+    for y in 0..<h {
+        for x in 0..<w {
+            let p = source.colorAt(x: x, y: y)!.usingColorSpace(.deviceRGB)!
+            var (red, green, blue) = (p.redComponent, p.greenComponent, p.blueComponent)
+            let maxC = max(red, green, blue), minC = min(red, green, blue)
+            if maxC > 0.78 && maxC - minC < 0.1 {
+                // grey-white hair: brows and moustache
+                (red, green, blue) = (0.06, 0.05, 0.045)
+            } else if red > green && red - blue > 0.08 && green > 0.4 {
+                // skin (not the dark-red mouth interior): shift towards a warm brown, keeping shading
+                let lum = 0.3 * red + 0.59 * green + 0.11 * blue
+                let k = lum / 0.68
+                (red, green, blue) = (tan.0 * k, tan.1 * k, tan.2 * k)
+            }
+            rep.setColor(NSColor(deviceRed: min(red, 1), green: min(green, 1), blue: min(blue, 1), alpha: 1), atX: x, y: y)
+        }
+    }
+    try rep.representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent("rider_face.png"))
+    print("wrote rider_face.png")
+} catch {
+    print("rider face skipped: \(error)")
+}
