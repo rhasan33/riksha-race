@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "riksha-race"
 
-include(":core")
+include(":core", ":desktop")
