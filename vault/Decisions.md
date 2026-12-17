@@ -9,3 +9,4 @@ tags: [decisions]
 - 2026-12-17: Tickets and working memory live in this vault, inside the repo so every machine sees the same notes ([[RR-020 Obsidian vault for tickets and memory]]).
 - Reference: github.com/gamedev-skills/awesome-gamedev-agent-skills (read only, not installed).
 - 2026-12-17: Art preview 2 (buildings, shops, Bangla signboards, trees, sky) approved and merged to main.
+- 2026-12-17: Young puller (checked lungi, blue shirt, black hair, clean-shaven) approved and merged to main.
