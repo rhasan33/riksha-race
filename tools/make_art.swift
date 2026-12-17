@@ -1,0 +1,296 @@
+// Draws the game's generated textures: Bangla shop signboards, shelves of goods and a
+// rain-streak grime map for building walls. Bangla is set with the system's Kohinoor Bangla
+// font through CoreText, which shapes the conjuncts properly.
+//
+// Run on a Mac from the repository root:  swift tools/make_art.swift
+// Writes PNGs to Assets/Textures/generated/.
+
+import AppKit
+
+let out = URL(fileURLWithPath: "Assets/Textures/generated", isDirectory: true)
+try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+
+var rng = SystemRandomNumberGenerator()
+struct Seeded: RandomNumberGenerator {
+    var state: UInt64
+    mutating func next() -> UInt64 {
+        state &+= 0x9E3779B97F4A7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+        z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+        return z ^ (z >> 31)
+    }
+}
+var random = Seeded(state: 2024)
+func r(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + CGFloat(Double.random(in: 0..<1, using: &random)) * (b - a) }
+
+func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
+    NSColor(srgbRed: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255,
+            blue: CGFloat(hex & 0xff) / 255, alpha: alpha)
+}
+
+func save(_ name: String, width: Int, height: Int, draw: (CGContext) -> Void) {
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8,
+                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                               bytesPerRow: 0, bitsPerPixel: 0)!
+    NSGraphicsContext.saveGraphicsState()
+    let context = NSGraphicsContext(bitmapImageRep: rep)!
+    NSGraphicsContext.current = context
+    draw(context.cgContext)
+    context.flushGraphics()
+    NSGraphicsContext.restoreGraphicsState()
+    try! rep.representation(using: .png, properties: [:])!.write(to: out.appendingPathComponent("\(name).png"))
+    print("wrote \(name).png")
+}
+
+func bangla(_ size: CGFloat, bold: Bool = true) -> NSFont {
+    let name = bold ? "KohinoorBangla-Bold" : "KohinoorBangla-Medium"
+    return NSFont(name: name, size: size) ?? NSFont.systemFont(ofSize: size, weight: bold ? .bold : .medium)
+}
+
+/// Draws `text` centred in `rect`, shrinking it until it fits on one line.
+func centred(_ text: String, in rect: CGRect, font: NSFont, color: NSColor, shadow: Bool = false) {
+    var f = font
+    var attrs: [NSAttributedString.Key: Any] = [.font: f, .foregroundColor: color]
+    var size = (text as NSString).size(withAttributes: attrs)
+    while size.width > rect.width && f.pointSize > 10 {
+        f = NSFont(descriptor: f.fontDescriptor, size: f.pointSize - 2) ?? f
+        attrs[.font] = f
+        size = (text as NSString).size(withAttributes: attrs)
+    }
+    if shadow {
+        let s = NSShadow()
+        s.shadowColor = NSColor(white: 0, alpha: 0.45)
+        s.shadowOffset = NSSize(width: 3, height: -3)
+        s.shadowBlurRadius = 2
+        attrs[.shadow] = s
+    }
+    let origin = CGPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2)
+    (text as NSString).draw(at: origin, withAttributes: attrs)
+}
+
+/// Sun fade, dust and rust: makes a fresh flat sign look years old.
+func weather(_ c: CGContext, _ w: CGFloat, _ h: CGFloat) {
+    for _ in 0..<1400 {
+        c.setFillColor(NSColor(white: r(0, 1) < 0.5 ? 0 : 1, alpha: r(0.02, 0.07)).cgColor)
+        let s = r(1, 6)
+        c.fill(CGRect(x: r(0, w), y: r(0, h), width: s, height: s))
+    }
+    for _ in 0..<Int(r(3, 9)) {
+        let x = r(0, w)
+        let top = r(h * 0.3, h)
+        let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                              colors: [rgb(0x5a3a1c, r(0.15, 0.35)).cgColor, rgb(0x5a3a1c, 0).cgColor] as CFArray,
+                              locations: [0, 1])!
+        c.saveGState()
+        c.clip(to: CGRect(x: x, y: 0, width: r(3, 10), height: top))
+        c.drawLinearGradient(grad, start: CGPoint(x: x, y: top), end: CGPoint(x: x, y: top - r(30, 120)), options: [])
+        c.restoreGState()
+    }
+    let fade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                          colors: [NSColor(white: 1, alpha: 0.12).cgColor, NSColor(white: 1, alpha: 0).cgColor] as CFArray,
+                          locations: [0, 1])!
+    c.drawLinearGradient(fade, start: CGPoint(x: 0, y: h), end: CGPoint(x: 0, y: h * 0.4), options: [])
+}
+
+// ------------------------------------------------------------------ signboards
+// Generic Dhaka shop names (not real businesses) with a typical tag line.
+let signs: [(name: String, tag: String, bg: UInt32, fg: UInt32, accent: UInt32)] = [
+    ("মায়ের দোয়া স্টোর", "এখানে সকল প্রকার মুদি মালামাল পাওয়া যায়", 0xc8102e, 0xffffff, 0xffd200),
+    ("চা স্টল", "গরম চা • বিস্কুট • পান", 0x0a7d3b, 0xffffff, 0xffe066),
+    ("নিউ মডেল ফার্মেসী", "সকল প্রকার ঔষধ পাওয়া যায়", 0x1b5fbf, 0xffffff, 0xe8f2ff),
+    ("মোবাইল সার্ভিসিং সেন্টার", "ফ্লেক্সিলোড • বিকাশ • রিচার্জ", 0xffd200, 0x1a1a1a, 0xc8102e),
+    ("বিসমিল্লাহ হোটেল এন্ড রেস্টুরেন্ট", "বিরিয়ানি • তেহারি • ভাত", 0x7a1f1f, 0xffe9a8, 0xffd200),
+    ("ভাই ভাই ট্রেডার্স", "হার্ডওয়্যার ও ইলেকট্রিক", 0x13294b, 0xffffff, 0xff7a1a),
+    ("রহমান টেইলার্স", "এখানে যত্ন সহকারে কাপড় সেলাই করা হয়", 0xf4efe1, 0x9b1b30, 0x1d4e89),
+    ("ফল বিতান", "দেশি ও বিদেশি ফল", 0xff7a1a, 0xffffff, 0x0a7d3b),
+    ("ঢাকা ক্লথ স্টোর", "শাড়ি • লুঙ্গি • থ্রি-পিস", 0x6b2d8f, 0xffffff, 0xffd200),
+    ("মিষ্টি ঘর", "রসগোল্লা • চমচম • দই", 0xf7e7c6, 0xa0161f, 0x7a4a12),
+    ("স্টুডিও ছবিঘর", "ছবি তোলা হয় • ফটোকপি", 0x111111, 0xffd200, 0xffffff),
+    ("জনতা জেনারেল স্টোর", "চাল • ডাল • তেল • চিনি", 0x00838f, 0xffffff, 0xffd200),
+    ("নিউ ঢাকা ইলেকট্রনিক্স", "ফ্যান • লাইট • সুইচ", 0x263238, 0x4fc3f7, 0xffd200),
+    ("আল-আমিন বেকারি", "পাউরুটি • কেক • বিস্কুট", 0xfff3d6, 0x8d3b12, 0xc8102e),
+    ("সেলুন স্টাইল", "চুল কাটা • সেভ", 0x0d47a1, 0xffffff, 0xff5c8a),
+    ("মা ফার্নিচার", "খাট • আলমারি • টেবিল", 0x5d4037, 0xffe0b2, 0xffd200),
+]
+
+// all sixteen signs go in one atlas, one 1024x256 strip each, top to bottom
+save("signs", width: 1024, height: 4096) { c in
+    for (i, s) in signs.enumerated() {
+        let w: CGFloat = 1024, h: CGFloat = 256
+        c.saveGState()
+        c.translateBy(x: 0, y: 4096 - CGFloat(i + 1) * h)
+        c.clip(to: CGRect(x: 0, y: 0, width: w, height: h))
+        c.setFillColor(rgb(s.bg).cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        // painted border and a thin inner line, like a flex print stretched on a frame
+        c.setStrokeColor(rgb(s.accent).cgColor)
+        c.setLineWidth(10)
+        c.stroke(CGRect(x: 12, y: 12, width: w - 24, height: h - 24))
+        c.setLineWidth(3)
+        c.stroke(CGRect(x: 28, y: 28, width: w - 56, height: h - 56))
+        centred(s.name, in: CGRect(x: 50, y: 92, width: w - 100, height: 130), font: bangla(108), color: rgb(s.fg), shadow: true)
+        c.setFillColor(rgb(s.accent).cgColor)
+        c.fill(CGRect(x: 60, y: 30, width: w - 120, height: 56))
+        centred(s.tag, in: CGRect(x: 70, y: 30, width: w - 140, height: 56), font: bangla(38, bold: false), color: rgb(s.bg))
+        weather(c, w, h)
+        c.restoreGState()
+    }
+}
+
+// ------------------------------------------------------------------ goods on shelves
+// Rows of packets, bottles and tins as seen in a corner shop, drawn to be tiled on shelves.
+let packetColors: [UInt32] = [0xc62828, 0xf9c22e, 0x2e7d32, 0x1565c0, 0xef6c00, 0x6a1b9a, 0xf5f0e6, 0x6d4c41,
+                              0x00838f, 0xad1457, 0x9e9d24, 0x283593, 0x8d6e63, 0x455a64, 0xb71c1c, 0xe0c9a6]
+save("goods", width: 1024, height: 1024) { c in
+    c.setFillColor(rgb(0x3b2a1a).cgColor)
+    c.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
+    let rows = 4
+    for row in 0..<rows {
+        let y0 = CGFloat(row) * 256
+        c.setFillColor(rgb(0x8a6a44).cgColor)
+        c.fill(CGRect(x: 0, y: y0, width: 1024, height: 18))
+        var x: CGFloat = 4
+        while x < 1020 {
+            let kind = Int(r(0, 3))
+            let col = rgb(packetColors[Int(r(0, CGFloat(packetColors.count)))])
+            let w = kind == 1 ? r(26, 40) : r(44, 86)
+            let h = kind == 1 ? r(140, 210) : kind == 0 ? r(120, 220) : r(70, 120)
+            let rect = CGRect(x: x, y: y0 + 18, width: min(w, 1020 - x), height: h)
+            if kind == 1 {
+                // bottle: body, shoulder and cap
+                c.setFillColor(col.withAlphaComponent(0.85).cgColor)
+                c.fill(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height * 0.72))
+                c.fill(CGRect(x: rect.midX - rect.width * 0.2, y: rect.minY, width: rect.width * 0.4, height: rect.height * 0.92))
+                c.setFillColor(rgb(0xeeeeee).cgColor)
+                c.fill(CGRect(x: rect.minX + 3, y: rect.minY + rect.height * 0.25, width: rect.width - 6, height: rect.height * 0.22))
+            } else {
+                c.setFillColor(col.cgColor)
+                c.fill(rect)
+                // label band and a highlight so each pack reads as a pack
+                c.setFillColor(NSColor(white: 1, alpha: 0.75).cgColor)
+                c.fill(CGRect(x: rect.minX + 5, y: rect.minY + rect.height * r(0.35, 0.6), width: rect.width - 10, height: rect.height * 0.16))
+                c.setFillColor(NSColor(white: 1, alpha: 0.18).cgColor)
+                c.fill(CGRect(x: rect.minX + 3, y: rect.minY, width: 6, height: rect.height))
+                c.setFillColor(NSColor(white: 0, alpha: 0.25).cgColor)
+                c.fill(CGRect(x: rect.maxX - 5, y: rect.minY, width: 5, height: rect.height))
+            }
+            x += rect.width + r(2, 8)
+        }
+        // the shelf above shades the back of each row
+        let shade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                               colors: [NSColor(white: 0, alpha: 0.45).cgColor, NSColor(white: 0, alpha: 0).cgColor] as CFArray,
+                               locations: [0, 1])!
+        c.drawLinearGradient(shade, start: CGPoint(x: 0, y: y0 + 256), end: CGPoint(x: 0, y: y0 + 150), options: [])
+    }
+}
+
+// ------------------------------------------------------------------ wall grime
+// A greyscale detail map (mid-grey = no change) of monsoon streaks and damp at the foot of walls.
+save("grime", width: 512, height: 1024) { c in
+    c.setFillColor(NSColor(white: 0.5, alpha: 1).cgColor)
+    c.fill(CGRect(x: 0, y: 0, width: 512, height: 1024))
+    for _ in 0..<70 {
+        let x = r(0, 512)
+        let top = r(100, 1024)
+        let len = r(80, 600)
+        let width = r(3, 26)
+        let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(),
+                              colors: [NSColor(white: 0.18, alpha: r(0.25, 0.6)).cgColor, NSColor(white: 0.18, alpha: 0).cgColor] as CFArray,
+                              locations: [0, 1])!
+        c.saveGState()
+        c.clip(to: CGRect(x: x, y: top - len, width: width, height: len))
+        c.drawLinearGradient(grad, start: CGPoint(x: x, y: top), end: CGPoint(x: x, y: top - len), options: [])
+        c.restoreGState()
+    }
+    let damp = CGGradient(colorsSpace: CGColorSpaceCreateDeviceGray(),
+                          colors: [NSColor(white: 0.2, alpha: 0.55).cgColor, NSColor(white: 0.2, alpha: 0).cgColor] as CFArray,
+                          locations: [0, 1])!
+    c.drawLinearGradient(damp, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 140), options: [])
+    for _ in 0..<5000 {
+        c.setFillColor(NSColor(white: r(0, 1) < 0.5 ? 0.3 : 0.7, alpha: 0.12).cgColor)
+        let s = r(1, 4)
+        c.fill(CGRect(x: r(0, 512), y: r(0, 1024), width: s, height: s))
+    }
+}
+
+// ------------------------------------------------------------------ awning stripes
+save("awning", width: 512, height: 512) { c in
+    let pairs: [(UInt32, UInt32)] = [(0xc8102e, 0xf4efe1), (0x0a7d3b, 0xf4efe1), (0x1b5fbf, 0xf4efe1), (0xff7a1a, 0xfff3d6)]
+    for (i, p) in pairs.enumerated() {
+        let y0 = CGFloat(i) * 128
+        for k in 0..<8 {
+            c.setFillColor(rgb(k % 2 == 0 ? p.0 : p.1).cgColor)
+            c.fill(CGRect(x: CGFloat(k) * 64, y: y0, width: 64, height: 128))
+        }
+    }
+    weather(c, 512, 512)
+}
+
+// ------------------------------------------------------------------ laundry
+// Eight cloths side by side: saris, a checked lungi, gamchha and plain shirts.
+save("cloth", width: 512, height: 256) { c in
+    let base: [UInt32] = [0xd81b60, 0x1e88e5, 0x2e7d32, 0xfdd835, 0x6a1b9a, 0xff7043, 0xffffff, 0x00897b]
+    for k in 0..<8 {
+        let x0 = CGFloat(k) * 64
+        c.setFillColor(rgb(base[k]).cgColor)
+        c.fill(CGRect(x: x0, y: 0, width: 64, height: 256))
+        switch k % 4 {
+        case 0: // sari border
+            c.setFillColor(rgb(0xffd200).cgColor)
+            c.fill(CGRect(x: x0, y: 0, width: 64, height: 22))
+            c.fill(CGRect(x: x0 + 52, y: 0, width: 12, height: 256))
+        case 1: // lungi checks
+            c.setFillColor(NSColor(white: 1, alpha: 0.35).cgColor)
+            for i in stride(from: 0, to: 256, by: 24) { c.fill(CGRect(x: x0, y: CGFloat(i), width: 64, height: 6)) }
+            for i in stride(from: 0, to: 64, by: 16) { c.fill(CGRect(x: x0 + CGFloat(i), y: 0, width: 5, height: 256)) }
+        case 2: // gamchha stripes
+            c.setFillColor(rgb(0xc8102e).cgColor)
+            for i in stride(from: 0, to: 256, by: 32) { c.fill(CGRect(x: x0, y: CGFloat(i), width: 64, height: 10)) }
+        default:
+            break
+        }
+        c.setFillColor(NSColor(white: 0, alpha: 0.12).cgColor)
+        c.fill(CGRect(x: x0, y: 0, width: 3, height: 256))
+    }
+}
+
+// ------------------------------------------------------------------ krishnachura foliage card
+// Feathery leaflets and clusters of scarlet flowers on a transparent ground, for alpha-clipped
+// leaf cards. Drawn to fill the card's middle so its square edge never shows.
+save("flametree", width: 512, height: 512) { c in
+    c.clear(CGRect(x: 0, y: 0, width: 512, height: 512))
+    func inBlob(_ x: CGFloat, _ y: CGFloat) -> Bool {
+        let dx = (x - 256) / 230, dy = (y - 256) / 200
+        return dx * dx + dy * dy < 1
+    }
+    let greens: [UInt32] = [0x3f6b2a, 0x4f7f30, 0x2f5a22, 0x5d8c3a]
+    for _ in 0..<1500 {
+        let x = r(20, 492), y = r(20, 492)
+        if !inBlob(x, y) { continue }
+        c.saveGState()
+        c.translateBy(x: x, y: y)
+        c.rotate(by: r(0, .pi * 2))
+        c.setFillColor(rgb(greens[Int(r(0, 4))]).cgColor)
+        c.fillEllipse(in: CGRect(x: -9, y: -3, width: 18, height: 6))
+        c.restoreGState()
+    }
+    let reds: [UInt32] = [0xe8361d, 0xd42a14, 0xf2541c, 0xc81e12, 0xff6a2a]
+    for _ in 0..<70 {
+        let cx = r(40, 472), cy = r(60, 472)
+        if !inBlob(cx, cy) { continue }
+        let n = Int(r(6, 14))
+        for _ in 0..<n {
+            let x = cx + r(-26, 26), y = cy + r(-20, 20)
+            let col = rgb(reds[Int(r(0, 5))])
+            // five petals round a yellow eye
+            for p in 0..<5 {
+                let a = CGFloat(p) / 5 * .pi * 2 + r(0, 0.5)
+                c.setFillColor(col.cgColor)
+                c.fillEllipse(in: CGRect(x: x + cos(a) * 5 - 5, y: y + sin(a) * 5 - 5, width: 10, height: 10))
+            }
+            c.setFillColor(rgb(0xffc63a).cgColor)
+            c.fillEllipse(in: CGRect(x: x - 2, y: y - 2, width: 4, height: 4))
+        }
+    }
+}
