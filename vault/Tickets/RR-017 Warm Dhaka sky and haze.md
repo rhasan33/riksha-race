@@ -1,7 +1,7 @@
 ---
 id: RR-017
 title: Warm Dhaka sky and haze
-status: todo
+status: review
 area: art
 created: 2026-12-17
 updated: 2026-12-17
@@ -9,16 +9,18 @@ tags: [ticket, art]
 ---
 # RR-017 Warm Dhaka sky and haze
 
-**Status:** To do
+**Status:** In review
 
 ## What
 Warmer haze and sunlight instead of flat grey.
 
 ## Commits
-- none yet
+- `37f548e`
+- `5acbdac`
 
 ## Related
 - [[RR-012 High-quality settings for the S24 Ultra]]
 
 ## Log
 - 2026-12-17: ticket created.
+- 2026-12-17: Warm afternoon sun, blue hazy sky, dusty fog. In art preview 2.
