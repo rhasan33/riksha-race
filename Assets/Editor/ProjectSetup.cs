@@ -302,9 +302,9 @@ namespace RikshaRace.EditorTools
             bloom.intensity.Override(0.5f);
             bloom.threshold.Override(1.0f);
             var colour = profile.Add<ColorAdjustments>(true);
-            colour.postExposure.Override(0.25f);
-            colour.contrast.Override(12f);
-            colour.saturation.Override(8f);
+            colour.postExposure.Override(0.55f);
+            colour.contrast.Override(8f);
+            colour.saturation.Override(14f);
             colour.colorFilter.Override(new Color(1f, 0.96f, 0.9f));
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(0.22f);
@@ -328,15 +328,16 @@ namespace RikshaRace.EditorTools
             cameraData.renderPostProcessing = true;
             cameraData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
 
-            // late-afternoon sun, low and warm, so buildings throw long shadows across the road
+            // bright, slightly warm afternoon sun, high enough that buildings shade the
+            // footpaths but leave the road in sunlight
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.88f, 0.72f);
-            sun.intensity = 1.6f;
+            sun.color = new Color(1f, 0.94f, 0.84f);
+            sun.intensity = 2.4f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.85f;
-            sunGo.transform.rotation = Quaternion.Euler(38f, -55f, 0f);
+            sun.shadowStrength = 0.7f;
+            sunGo.transform.rotation = Quaternion.Euler(58f, -35f, 0f);
 
             var volumeGo = new GameObject("Post Processing");
             var volume = volumeGo.AddComponent<Volume>();
@@ -345,14 +346,14 @@ namespace RikshaRace.EditorTools
 
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.68f, 0.78f);
-            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.5f, 0.45f);
-            RenderSettings.ambientGroundColor = new Color(0.25f, 0.22f, 0.2f);
+            RenderSettings.ambientSkyColor = new Color(0.85f, 0.9f, 1f);
+            RenderSettings.ambientEquatorColor = new Color(0.75f, 0.72f, 0.66f);
+            RenderSettings.ambientGroundColor = new Color(0.42f, 0.38f, 0.34f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.82f, 0.76f, 0.68f);
-            RenderSettings.fogStartDistance = 55f;
-            RenderSettings.fogEndDistance = 120f;
+            RenderSettings.fogColor = new Color(0.9f, 0.87f, 0.8f);
+            RenderSettings.fogStartDistance = 70f;
+            RenderSettings.fogEndDistance = 160f;
             var sky = CreateSkybox();
             if (sky != null) RenderSettings.skybox = sky;
 
