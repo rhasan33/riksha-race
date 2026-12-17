@@ -17,7 +17,7 @@ namespace RikshaRace.Game
             Vector3 position, Vector3 scale, Vector3 euler = default, bool castShadows = true)
         {
             var go = GameObject.CreatePrimitive(type);
-            Object.Destroy(go.GetComponent<Collider>());
+            Remove(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.localPosition = position;
             go.transform.localScale = scale;
@@ -41,6 +41,14 @@ namespace RikshaRace.Game
             Add(wheel.transform, PrimitiveType.Cylinder, tyre, Vector3.zero, new Vector3(radius * 2, width / 2, radius * 2), new Vector3(0, 0, 90));
             Add(wheel.transform, PrimitiveType.Cylinder, hub, Vector3.zero, new Vector3(radius * 1.1f, width / 2 + 0.01f, radius * 1.1f), new Vector3(0, 0, 90), false);
             return wheel;
+        }
+
+        /// <summary>Destroys an object, immediately when outside play mode (as in edit-mode tests).</summary>
+        public static void Remove(Object obj)
+        {
+            if (obj == null) return;
+            if (Application.isPlaying) Object.Destroy(obj);
+            else Object.DestroyImmediate(obj);
         }
 
         public static Material Pick(Material[] options, System.Random random, Material fallback) =>
