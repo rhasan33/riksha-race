@@ -254,12 +254,14 @@ namespace RikshaRace.EditorTools
                 Lit("BusBlue", Hex("#1f4d8f"), 0.55f, 0.2f),
             };
             lib.cngPaint = Lit("CngGreen", Hex("#2f8f3a"), 0.6f, 0.2f);
+            // rickshaw hoods are glossy, brightly coloured vinyl
             lib.hoodFabric = new[]
             {
-                Lit("HoodRed", Hex("#b3202e"), 0.35f, slot: "fabric", tiling: new Vector2(2f, 2f)),
-                Lit("HoodBlue", Hex("#283f9b"), 0.35f, slot: "fabric", tiling: new Vector2(2f, 2f)),
-                Lit("HoodGreen", Hex("#2b7a3b"), 0.35f, slot: "fabric", tiling: new Vector2(2f, 2f)),
+                Lit("HoodRed", Hex("#e0262f"), 0.55f),
+                Lit("HoodBlue", Hex("#2f5fe0"), 0.55f),
+                Lit("HoodYellow", Hex("#f5c518"), 0.55f),
             };
+            lib.busRoof = Lit("BusRoof", Hex("#d9dad6"), 0.45f, 0.3f);
             lib.rickshawPaint = Lit("RickshawPaint", Hex("#1e57b8"), 0.6f, 0.3f);
             lib.chrome = Lit("Chrome", Hex("#c9ccd1"), 0.85f, 1f);
             lib.rubber = Lit("Rubber", Hex("#1a1a1a"), 0.2f);
@@ -269,7 +271,8 @@ namespace RikshaRace.EditorTools
             lib.skin = Lit("Skin", Hex("#8d5a3b"), 0.35f);
             lib.lungi = Lit("Lungi", Hex("#2c4a8a"), 0.2f, slot: "fabric", tiling: new Vector2(3f, 3f));
             lib.shirt = Lit("Shirt", Hex("#e9e6dc"), 0.2f, slot: "fabric", tiling: new Vector2(3f, 3f));
-            lib.cowHide = Lit("CowHide", Hex("#d8cfc0"), 0.25f);
+            lib.cowHide = Lit("CowHide", Hex("#efe9dd"), 0.25f);
+            lib.cowPatch = Lit("CowPatch", Hex("#7a4a2a"), 0.25f);
             lib.cowDark = Lit("CowDark", Hex("#5b4636"), 0.25f);
             lib.bark = Lit("Bark", Color.white, 0.1f, slot: "bark", tiling: new Vector2(1f, 2f));
             lib.foliage = Lit("Foliage", Hex("#3f6e2c"), 0.1f);

@@ -28,6 +28,7 @@ namespace RikshaRace.Game
 
         [Header("Vehicles")]
         public Material[] busPaint;
+        public Material busRoof;
         public Material cngPaint;
         public Material[] hoodFabric;
         public Material rickshawPaint;
@@ -41,6 +42,7 @@ namespace RikshaRace.Game
         public Material lungi;
         public Material shirt;
         public Material cowHide;
+        public Material cowPatch;
         public Material cowDark;
         public Material bark;
         public Material foliage;

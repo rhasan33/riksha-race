@@ -55,6 +55,9 @@ namespace RikshaRace.Game
             // folding hood: a bulging canopy over the seat
             var hood = Parts.Pick(lib.hoodFabric, random, paint);
             Parts.Add(body, PrimitiveType.Sphere, hood, new Vector3(0, 1.45f, 0.15f), new Vector3(1.12f, 1.0f, 0.95f));
+            var band = Parts.Pick(lib.signboards, random, lib.white);
+            Parts.Add(body, PrimitiveType.Sphere, band, new Vector3(0, 1.47f, 0.15f), new Vector3(0.35f, 1.0f, 0.97f));
+            Parts.Box(body, band, new Vector3(0, 1.38f, 0.64f), new Vector3(1.05f, 0.08f, 0.04f), default, false);
             Parts.Box(body, lib.chrome, new Vector3(-0.55f, 1.2f, 0.3f), new Vector3(0.03f, 0.6f, 0.03f));
             Parts.Box(body, lib.chrome, new Vector3(0.55f, 1.2f, 0.3f), new Vector3(0.03f, 0.6f, 0.03f));
 
@@ -96,7 +99,7 @@ namespace RikshaRace.Game
             Parts.Box(root, lib.carGlass, new Vector3(0, 2.4f, 0.02f), new Vector3(w - 0.4f, 0.8f, 0.06f));
             // contrasting stripe, roof, rooftop clutter
             Parts.Box(root, Parts.Pick(lib.signboards, random, lib.white), new Vector3(0, 1.45f, len / 2), new Vector3(w + 0.03f, 0.25f, len - 0.2f));
-            Parts.Box(root, lib.roof, new Vector3(0, 0.35f + h + 0.03f, len / 2), new Vector3(w - 0.2f, 0.06f, len - 0.4f));
+            Parts.Box(root, lib.busRoof, new Vector3(0, 0.35f + h + 0.03f, len / 2), new Vector3(w - 0.2f, 0.06f, len - 0.4f));
             Parts.Box(root, lib.chrome, new Vector3(0, 0.35f + h + 0.2f, len * 0.35f), new Vector3(1.2f, 0.3f, 1.4f));
             Parts.Box(root, lib.chrome, new Vector3(0.6f, 0.35f + h + 0.1f, len * 0.7f), new Vector3(0.7f, 0.15f, 0.7f));
             // bumpers and lights
@@ -146,6 +149,10 @@ namespace RikshaRace.Game
             cow.localRotation = Quaternion.Euler(0, 65f + (float)random.NextDouble() * 50f, 0);
             Parts.Add(cow, PrimitiveType.Capsule, lib.cowHide, new Vector3(0, 1.0f, 0), new Vector3(0.75f, 0.9f, 0.75f), new Vector3(90, 0, 0));
             Parts.Add(cow, PrimitiveType.Sphere, lib.cowHide, new Vector3(0, 1.35f, -0.35f), new Vector3(0.45f, 0.35f, 0.5f));
+            // brown patches and a hump, visible from above
+            Parts.Add(cow, PrimitiveType.Sphere, lib.cowPatch, new Vector3(0.08f, 1.33f, 0.25f), new Vector3(0.55f, 0.2f, 0.5f));
+            Parts.Add(cow, PrimitiveType.Sphere, lib.cowPatch, new Vector3(-0.12f, 1.3f, -0.45f), new Vector3(0.45f, 0.2f, 0.4f));
+            Parts.Add(cow, PrimitiveType.Sphere, lib.cowHide, new Vector3(0, 1.45f, 0.65f), new Vector3(0.4f, 0.35f, 0.35f));
             Parts.Box(cow, lib.cowHide, new Vector3(0, 1.15f, 1.05f), new Vector3(0.32f, 0.32f, 0.55f), new Vector3(25, 0, 0));
             Parts.Box(cow, lib.cowDark, new Vector3(0, 1.05f, 1.32f), new Vector3(0.24f, 0.2f, 0.12f));
             Parts.Box(cow, lib.white, new Vector3(-0.15f, 1.4f, 0.95f), new Vector3(0.04f, 0.18f, 0.04f), new Vector3(0, 0, 30));
