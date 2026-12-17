@@ -1,0 +1,11 @@
+<linker>
+  <!-- GameObject.CreatePrimitive adds a collider to every primitive. The game removes them
+       right away and never references these types, so the Android build would strip them and
+       log "Can't add component because class ... doesn't exist" for each primitive. -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.BoxCollider" preserve="all"/>
+    <type fullname="UnityEngine.SphereCollider" preserve="all"/>
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>
+    <type fullname="UnityEngine.MeshCollider" preserve="all"/>
+  </assembly>
+</linker>
