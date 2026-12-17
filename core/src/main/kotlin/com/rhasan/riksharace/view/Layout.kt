@@ -26,7 +26,10 @@ object Layout {
     const val RICKSHAW_X = 150f
 
     const val SHOPS_BOTTOM = ROAD_TOP
-    const val SKYLINE_BOTTOM = ROAD_TOP + 22f
+    const val SKYLINE_BOTTOM = ROAD_TOP + 20f
+
+    /** The far skyline is drawn at sprite scale so it reads above the shop row. */
+    const val SKYLINE_SCALE = 2f
 
     /** Parallax factors: how fast each layer scrolls relative to the road. */
     const val SKYLINE_PARALLAX = 0.15f
