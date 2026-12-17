@@ -13,6 +13,12 @@ MonoBehaviour:
   m_Name: MaterialLibrary
   m_EditorClassIdentifier: RikshaRace.Game::RikshaRace.Game.MaterialLibrary
   asphalt: {fileID: 2100000, guid: c8bd5a74f66ac4922ad344eb2f66d3e4, type: 2}
+  asphaltPatch: {fileID: 2100000, guid: 657eb3d3bc3984057ae69671b900803e, type: 2}
+  manhole: {fileID: 2100000, guid: 5ba166516403d4a6dab20889ca9406ee, type: 2}
+  lakeWater: {fileID: 2100000, guid: 5c55692b4edd54163892e1c2c9c1b57b, type: 2}
+  railing: {fileID: 2100000, guid: 169ecbd3dcade41c889e50661e392fbb, type: 2}
+  bridge: {fileID: 2100000, guid: 49421f38ba89d4af682a185f82769233, type: 2}
+  flameFoliage: {fileID: 2100000, guid: 2f69d00f8516341bd84e6c989145b096, type: 2}
   laneMarking: {fileID: 2100000, guid: e18ccd8a8550e43edad68ddfec425236, type: 2}
   kerb: {fileID: 2100000, guid: 07dedbfa7aa0a4ac7b715a30864d63ae, type: 2}
   sidewalk: {fileID: 2100000, guid: 71adda0fdd3644d32ac2dd2f093b36c6, type: 2}
