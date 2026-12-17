@@ -40,11 +40,12 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 07e87c7e922a94ba4b4f2e1287791a18, type: 2}
   - {fileID: 2100000, guid: c0f42f459e2db4b6796b6c2cd3291a9f, type: 2}
   - {fileID: 2100000, guid: e61984363fc5f4270bac0a6f73cadb53, type: 2}
+  busRoof: {fileID: 2100000, guid: 797ff9644a85e408ab5c8af8addcac84, type: 2}
   cngPaint: {fileID: 2100000, guid: 361cbafc7acc0477e80d72f33fd6e615, type: 2}
   hoodFabric:
   - {fileID: 2100000, guid: 19b9100f8324b4147b8325223cb680ee, type: 2}
   - {fileID: 2100000, guid: 0bf8042a0d95141bab16aa1b4c276a1c, type: 2}
-  - {fileID: 2100000, guid: 3a3bf389e23a14b949bbc2e9b1b4038a, type: 2}
+  - {fileID: 2100000, guid: 8a008370871dc4b6bacfffaa944f74ac, type: 2}
   rickshawPaint: {fileID: 2100000, guid: 8da62fee57c3249f6862aea39cae3988, type: 2}
   chrome: {fileID: 2100000, guid: 0003c2c27eb694396a0c108f41db316c, type: 2}
   rubber: {fileID: 2100000, guid: aa731e31ccc974e40b38c6c384579043, type: 2}
@@ -54,6 +55,7 @@ MonoBehaviour:
   lungi: {fileID: 2100000, guid: 256397764847c48b3a51c2bed4321f7b, type: 2}
   shirt: {fileID: 2100000, guid: 12b66d68bc89543fe858d60c657c3822, type: 2}
   cowHide: {fileID: 2100000, guid: 2e81d5fde67aa41ffb71b6df67e8a91b, type: 2}
+  cowPatch: {fileID: 2100000, guid: b96304b6b9f4540efbaf3ff0b87fbb3e, type: 2}
   cowDark: {fileID: 2100000, guid: 279764889a7fc40d5bcbb19e3b96a49c, type: 2}
   bark: {fileID: 2100000, guid: 86a10f77cf79d41949cedf6a901ca9d1, type: 2}
   foliage: {fileID: 2100000, guid: 161873113f2ae4e6ba19ebc8340a4ca5, type: 2}
