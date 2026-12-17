@@ -4,10 +4,10 @@ updated: 2026-12-17
 ---
 # Pick up here
 
-Paused on 2026-12-17 at the owner's request; continue next session in this order.
+Paused on 2026-12-17 (22:20 Berlin) at the owner's request; continue next session in this order.
 
-1. [[RR-014 Pedalling rider on the rickshaw]]: owner wants the rider in a lungi and younger. Rework, then show an updated preview.
-2. Get owner approval for art preview 1 (rider, pedestrians, quality). Once approved, fast-forward `main` to the work branch.
+1. [[RR-014 Pedalling rider on the rickshaw]]: lungi and younger look are committed (3a3f3ea). Capture in-game shots and get owner approval.
+2. Preview 1 people approved; after rider approval, fast-forward `main` to the work branch.
 3. Preview 2 approved and on main.
 4. [[RR-019 Denser traffic]].
 5. Final build on the phone (needs the USB cable plugged in and unlocked), measure fps, close [[RR-011 Professional HUD, pause and results]] and [[RR-012 High-quality settings for the S24 Ultra]].
