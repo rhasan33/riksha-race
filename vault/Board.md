@@ -8,11 +8,10 @@ Ticket ids run RR-001 upwards. Update a ticket's `status` and this board togethe
 ## In progress
 
 ## In review
-- [[RR-011 Professional HUD, pause and results]]
-- [[RR-012 High-quality settings for the S24 Ultra]]
 
 ## To do
 - [[RR-019 Denser traffic]]
+- [[RR-021 Steady 60 fps on the S24 Ultra]]
 
 ## Done
 - [[RR-001 2D libGDX prototype]]
@@ -25,6 +24,8 @@ Ticket ids run RR-001 upwards. Update a ticket's `status` and this board togethe
 - [[RR-008 Realistic worn road]]
 - [[RR-009 Hatirjheel lakeside and flyovers]]
 - [[RR-010 Professional scoring]]
+- [[RR-011 Professional HUD, pause and results]]
+- [[RR-012 High-quality settings for the S24 Ultra]]
 - [[RR-013 Living pedestrians]]
 - [[RR-014 Pedalling rider on the rickshaw]]
 - [[RR-015 Real buildings, open shops and Bangla signboards]]
