@@ -1,14 +1,16 @@
 # Riksha Race
 
-A 3D top-down endless runner for Android, made with Unity. Pedal a cycle
+A 3D endless runner for Android, made with Unity. Pedal a cycle
 rickshaw up a busy Dhaka street, dodge buses, CNGs, cows, potholes and
 puddles, and see how far you get before your rickshaw is wrecked.
 
+<p>
+  <img src="docs/screenshots/lakeside.jpg" alt="Racing past the lake with flowering trees and a railing on the right" width="585">
+</p>
 <table>
   <tr>
-    <td><img src="docs/screenshots/title.png" alt="Title screen" width="240"></td>
-    <td><img src="docs/screenshots/gameplay.png" alt="Riding up the street past a bus, a CNG and pedestrians" width="240"></td>
-    <td><img src="docs/screenshots/wrecked.png" alt="Wrecked screen after a crash" width="240"></td>
+    <td><img src="docs/screenshots/flyover.jpg" alt="Passing a bus under a flyover" width="390"></td>
+    <td><img src="docs/screenshots/title.jpg" alt="Title screen under a flyover" width="390"></td>
   </tr>
 </table>
 
