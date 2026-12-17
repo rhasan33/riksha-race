@@ -15,18 +15,82 @@ MonoBehaviour:
   rickshaw:
     prefab: {fileID: -6689036041284674117, guid: d5ab23276a3b1487a87437a0b254dd6c, type: 3}
     yaw: -90
+    clips: []
+    clipRoles: []
+    clipSpeeds: []
   bus:
     prefab: {fileID: -6689036041284674117, guid: 08e56a7d24beb40cdb92f84562ad7e93, type: 3}
     yaw: 0
+    clips: []
+    clipRoles: []
+    clipSpeeds: []
   cng:
     prefab: {fileID: 5920467250440325585, guid: 467e2b668127d4dfda1301a8a2652f5e, type: 3}
     yaw: 0
+    clips: []
+    clipRoles: []
+    clipSpeeds: []
   cow:
     prefab: {fileID: -6689036041284674117, guid: 730c039e042f345779dcf3f6611c1654, type: 3}
     yaw: -90
+    clips: []
+    clipRoles: []
+    clipSpeeds: []
   trees:
   - prefab: {fileID: -6689036041284674117, guid: b647363b61eff499a96fa2da57b03ca8, type: 3}
     yaw: 0
+    clips: []
+    clipRoles: []
+    clipSpeeds: []
   pedestrians:
+  - prefab: {fileID: 8128668236925612103, guid: 5fb89b8c9326f4a4aa88a4242911a1ab, type: 3}
+    yaw: 0
+    clips:
+    - {fileID: -8557972047927658932, guid: 5fb89b8c9326f4a4aa88a4242911a1ab, type: 3}
+    clipRoles:
+    - idle
+    clipSpeeds:
+    - 0
+  - prefab: {fileID: 8128668236925612103, guid: cef8b379b46db4e799ab2242c65df35c, type: 3}
+    yaw: 0
+    clips:
+    - {fileID: 5561587455780389631, guid: cef8b379b46db4e799ab2242c65df35c, type: 3}
+    - {fileID: 560078560179790037, guid: cef8b379b46db4e799ab2242c65df35c, type: 3}
+    clipRoles:
+    - idle
+    - idle
+    clipSpeeds:
+    - 0
+    - 0
+  - prefab: {fileID: 8128668236925612103, guid: 51d8cdfc293da45fe845e6ad38ac1047, type: 3}
+    yaw: 0
+    clips:
+    - {fileID: -8557972047927658932, guid: 51d8cdfc293da45fe845e6ad38ac1047, type: 3}
+    clipRoles:
+    - idle
+    clipSpeeds:
+    - 0
+  - prefab: {fileID: 8128668236925612103, guid: 91c0e7d50c01440439ef5cc978534b64, type: 3}
+    yaw: 0
+    clips:
+    - {fileID: -6005717269807930165, guid: 91c0e7d50c01440439ef5cc978534b64, type: 3}
+    clipRoles:
+    - walk
+    clipSpeeds:
+    - 1.05
   - prefab: {fileID: 8128668236925612103, guid: 975c517989899416ca83da70ebb8562c, type: 3}
     yaw: 0
+    clips:
+    - {fileID: 1483669091474106331, guid: 975c517989899416ca83da70ebb8562c, type: 3}
+    clipRoles:
+    - walk
+    clipSpeeds:
+    - 1.22
+  - prefab: {fileID: 8128668236925612103, guid: a0fb73250a163472eab896912f323b6e, type: 3}
+    yaw: 0
+    clips:
+    - {fileID: -6005717269807930165, guid: a0fb73250a163472eab896912f323b6e, type: 3}
+    clipRoles:
+    - idle
+    clipSpeeds:
+    - 0

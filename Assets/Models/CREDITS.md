@@ -10,3 +10,11 @@ They are used unchanged unless noted.
 - `cow`: [Zebu Cattle Bull animal 3d model free](https://sketchfab.com/3d-models/42130d7b6a0f4d54ab4ca6027122da7a) by [iRahulRajput](https://sketchfab.com/rt699448), CC BY 4.0
 - `trees/coconut`: [Coconut Tree Low poly](https://sketchfab.com/3d-models/8c5d6b661b2f4c37834d87cd187eb907) by [Nodeaxis Interactive](https://sketchfab.com/ar.jethin), CC BY 4.0
 - `pedestrians/old_man`: [Indian Old man walking](https://sketchfab.com/3d-models/e70a140ad4334c2e8648ac78d61545b3) by [anandmohan662](https://sketchfab.com/anandmohan662), CC BY 4.0
+- `pedestrians/nathan`: [Nathan Animated 003 - Walking 3D Man](https://sketchfab.com/3d-models/143a2b1ea5eb4385ae90a73657aca3bc) by [Renderpeople](https://sketchfab.com/renderpeople), CC BY 4.0
+- `pedestrians/sophia`: [Sophia Animated 003 - Animated 3D Woman](https://sketchfab.com/3d-models/dc448c3be0e74f96a55fb475a13433cf) by [Renderpeople](https://sketchfab.com/renderpeople), CC BY 4.0
+- `pedestrians/kurta`: [DIWALI KURTA](https://sketchfab.com/3d-models/1cf475bf80424766985d7b0cd1db9732) by [Ritesh11](https://sketchfab.com/ritesh11.exe), CC BY 4.0
+- `pedestrians/muslimah`: [Talking Muslimah](https://sketchfab.com/3d-models/ad71e109e41c4afaa23b07b450f543d0) by [bbrightkidsconsult](https://sketchfab.com/bbrightkidsconsult), CC BY 4.0
+- `pedestrians/briefcase`: [Man Standing W Briefcase Idle_Kinstyuri](https://sketchfab.com/3d-models/2bea7dce1a944ec0ae4aaa29f294caaa) by [yuriannoue](https://sketchfab.com/yuriannoue), CC BY 4.0
+
+Each pedestrian plays the motion-captured clip that came with it. `clips.txt` in a model's
+folder says which clips to use and, for walks, how fast the stride covers ground.

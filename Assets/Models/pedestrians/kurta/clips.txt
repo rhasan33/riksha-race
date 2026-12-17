@@ -1,0 +1,3 @@
+# the other three clips in this file are broken (they fly off at a huge scale)
+idle VICTOE|Armature.004|mixamo.com|Layer0.005
+idle VICTOE|Armature.004|mixamo.com|Layer0.006
