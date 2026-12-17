@@ -37,6 +37,12 @@ namespace RikshaRace.Game
         public Material tubeLight;
         public Material awning;
         public Material cloth;
+        // the rickshaw puller: a young man in a checked lungi and a shirt
+        public Material riderLungi;
+        public Material riderFace;
+        public Material riderSkin;
+        public Material riderHair;
+        public Material riderShirt;
         public Material clothShop;
         public Material grille;
         public Material rust;

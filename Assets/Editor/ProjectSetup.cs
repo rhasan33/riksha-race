@@ -374,6 +374,11 @@ namespace RikshaRace.EditorTools
             lib.awning = Drawn("Awning", "awning", 0.15f, 0f);
             lib.cloth = Drawn("Laundry", "cloth", 0.1f, 0f);
             lib.clothShop = Drawn("ClothShop", "cloth", 0.1f, 0.12f);
+            lib.riderLungi = Drawn("RiderLungi", "lungi", 0.08f, 0f);
+            lib.riderFace = Drawn("RiderFace", "rider_face", 0.35f, 0f);
+            lib.riderSkin = Lit("RiderSkin", Hex("#9a6a4c"), 0.35f);
+            lib.riderHair = Lit("RiderHair", Hex("#121010"), 0.45f);
+            lib.riderShirt = Lit("RiderShirt", Hex("#6f97b8"), 0.1f);
             lib.shopInterior = Lit("ShopInterior", Hex("#e6d9c0"), 0.2f, slot: "plaster", tiling: Vector2.one);
             Glow(lib.shopInterior, Hex("#4a3d2a"));
             lib.tubeLight = Lit("TubeLight", Color.white, 0.5f);

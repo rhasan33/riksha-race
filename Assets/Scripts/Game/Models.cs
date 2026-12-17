@@ -70,7 +70,7 @@ namespace RikshaRace.Game
             {
                 var fitted = ModelFitting.Instantiate(real.rickshaw, body, Tuning.RickshawLength, "Model");
                 SpinnableWheels(fitted.transform, body, model);
-                model.rider = RiderRig.Seat(real.rider, body, 1.72f, lib.chrome, lib.rubber);
+                model.rider = RiderRig.Seat(real.rider, body, 1.72f, lib);
                 model.shadow = Parts.Add(root.transform, PrimitiveType.Quad, lib.shadowBlob,
                     new Vector3(0, 0.03f, 1.3f), new Vector3(1.4f, 2.8f, 1f), new Vector3(90, 0, 0), false).transform;
                 return model;

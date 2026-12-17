@@ -39,14 +39,17 @@ namespace RikshaRace.Game
         }
 
         /// <summary>Puts <paramref name="entry"/> on the saddle of the rickshaw <paramref name="rickshawBody"/>.</summary>
-        public static RiderRig Seat(ModelEntry entry, Transform rickshawBody, float height, Material steel, Material rubber)
+        public static RiderRig Seat(ModelEntry entry, Transform rickshawBody, float height, MaterialLibrary lib)
         {
+            var steel = lib.chrome;
+            var rubber = lib.rubber;
             if (entry == null || !entry.IsSet) return null;
             // the model's own pedals are frozen in place; swap them for a crank that turns
             foreach (var r in rickshawBody.GetComponentsInChildren<Renderer>())
                 if (r.name.ToLowerInvariant().Contains("paddle")) r.enabled = false;
             var holder = ModelFitting.Instantiate(entry, rickshawBody, height, "Rider", fitHeight: true);
             foreach (var animator in holder.GetComponentsInChildren<Animator>()) animator.enabled = false;
+            Dress(holder, lib);
             var rig = holder.AddComponent<RiderRig>();
             if (!rig.Bind(rickshawBody))
             {
@@ -54,6 +57,7 @@ namespace RikshaRace.Game
                 return null;
             }
 
+            rig.GrowHair(lib.riderHair);
             Parts.Add(rickshawBody, PrimitiveType.Cylinder, steel, Crank, new Vector3(0.16f, 0.02f, 0.16f), new Vector3(0, 0, 90));
             for (var i = 0; i < 2; i++)
             {
@@ -62,6 +66,43 @@ namespace RikshaRace.Game
             }
 
             return rig;
+        }
+
+        /// <summary>
+        /// Turns the model into a young Dhaka rickshaw puller: black hair, clean-shaven, sun-browned
+        /// skin, a checked lungi and a faded shirt. Parts are found by the model's material names.
+        /// </summary>
+        private static void Dress(GameObject holder, MaterialLibrary lib)
+        {
+            foreach (var r in holder.GetComponentsInChildren<Renderer>())
+            {
+                var name = r.sharedMaterial != null ? r.sharedMaterial.name : "";
+                Material swap = null;
+                // the old man's moustache; the teeth poke through the closed mouth
+                if (name.Contains("Beard") || name.Contains("Teeth")) r.enabled = false;
+                else if (name.Contains("Hair")) swap = lib.riderHair;
+                else if (name.Contains("Outfit_Bottom")) swap = lib.riderLungi;
+                else if (name.Contains("Outfit_Top")) swap = lib.riderShirt;
+                else if (name.Contains("Skin")) swap = lib.riderFace;
+                else if (name.Contains("Body")) swap = lib.riderSkin;
+                if (swap != null) r.sharedMaterial = swap;
+            }
+        }
+
+        /// <summary>A short, full head of black hair over the model's bald crown.</summary>
+        private void GrowHair(Material hair)
+        {
+            Transform top = null;
+            foreach (var t in head.GetComponentsInChildren<Transform>())
+                if (t.name.StartsWith("HeadTop_End")) top = t;
+            var crown = top != null ? top.position : head.position + body.up * 0.2f;
+            var cap = Parts.Add(body, PrimitiveType.Sphere, hair, Vector3.zero, Vector3.one);
+            cap.name = "Hair";
+            cap.transform.SetParent(null, false);
+            cap.transform.SetPositionAndRotation(
+                Vector3.Lerp(head.position, crown, 0.6f) - body.forward * 0.018f, body.rotation);
+            cap.transform.localScale = new Vector3(0.19f, 0.15f, 0.215f);
+            cap.transform.SetParent(head, true);
         }
 
         private bool Bind(Transform rickshawBody)
