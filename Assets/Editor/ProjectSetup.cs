@@ -310,6 +310,10 @@ namespace RikshaRace.EditorTools
             colour.contrast.Override(8f);
             colour.saturation.Override(14f);
             colour.colorFilter.Override(new Color(1f, 0.96f, 0.9f));
+            var blur = profile.Add<MotionBlur>(true);
+            blur.mode.Override(MotionBlurMode.CameraOnly);
+            blur.quality.Override(MotionBlurQuality.Low);
+            blur.intensity.Override(0.35f);
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(0.22f);
             vignette.smoothness.Override(0.5f);
