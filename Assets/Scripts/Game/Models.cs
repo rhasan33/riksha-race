@@ -1,0 +1,232 @@
+using RikshaRace.Logic;
+using UnityEngine;
+
+namespace RikshaRace.Game
+{
+    /// <summary>
+    /// Builds the 3D models from primitives. All models face +Z with their pivot at road level,
+    /// centred across their width, and with Z = 0 at the rear end.
+    /// </summary>
+    public sealed class Models
+    {
+        private readonly MaterialLibrary lib;
+        private readonly System.Random random = new System.Random(17);
+
+        public Models(MaterialLibrary lib) => this.lib = lib;
+
+        public GameObject Build(ObstacleKind kind, Transform parent)
+        {
+            switch (kind)
+            {
+                case ObstacleKind.Bus: return Bus(parent);
+                case ObstacleKind.Cng: return Cng(parent);
+                case ObstacleKind.Cow: return Cow(parent);
+                case ObstacleKind.Pothole: return Pothole(parent);
+                case ObstacleKind.Puddle: return Puddle(parent);
+                default: return RepairKit(parent);
+            }
+        }
+
+        // ------------------------------------------------------------------ rickshaw
+        public RickshawModel Rickshaw(Transform parent)
+        {
+            var root = Parts.Group("Rickshaw", parent);
+            var body = Parts.Group("Body", root.transform).transform;
+            var model = root.AddComponent<RickshawModel>();
+            model.body = body;
+
+            var paint = lib.rickshawPaint;
+            // chassis bar from the rear axle to the front fork
+            Parts.Box(body, paint, new Vector3(0, 0.45f, 1.3f), new Vector3(0.08f, 0.08f, 1.9f));
+            // rear axle and two wheels
+            Parts.Box(body, lib.chrome, new Vector3(0, 0.33f, 0.45f), new Vector3(1.15f, 0.05f, 0.05f));
+            model.wheels.Add(Parts.Wheel(body, lib.rubber, lib.chrome, new Vector3(-0.58f, 0.33f, 0.45f), 0.33f, 0.06f).transform);
+            model.wheels.Add(Parts.Wheel(body, lib.rubber, lib.chrome, new Vector3(0.58f, 0.33f, 0.45f), 0.33f, 0.06f).transform);
+            // front wheel and fork
+            model.wheels.Add(Parts.Wheel(body, lib.rubber, lib.chrome, new Vector3(0, 0.33f, 2.3f), 0.33f, 0.05f).transform);
+            Parts.Box(body, lib.chrome, new Vector3(0, 0.75f, 2.25f), new Vector3(0.05f, 0.85f, 0.05f), new Vector3(-12, 0, 0));
+            Parts.Box(body, lib.chrome, new Vector3(0, 1.15f, 2.15f), new Vector3(0.6f, 0.04f, 0.04f));
+
+            // passenger cabin: footboard, painted panels, cushioned seat
+            Parts.Box(body, paint, new Vector3(0, 0.62f, 0.9f), new Vector3(1.0f, 0.06f, 0.6f));
+            Parts.Box(body, paint, new Vector3(0, 0.82f, 0.25f), new Vector3(1.05f, 0.4f, 0.7f));
+            Parts.Box(body, Parts.Pick(lib.signboards, random, paint), new Vector3(0, 0.82f, -0.11f), new Vector3(1.0f, 0.32f, 0.02f));
+            Parts.Box(body, lib.hoodFabric.Length > 0 ? lib.hoodFabric[0] : paint, new Vector3(0, 1.07f, 0.3f), new Vector3(0.95f, 0.12f, 0.55f));
+            // folding hood: a bulging canopy over the seat
+            var hood = Parts.Pick(lib.hoodFabric, random, paint);
+            Parts.Add(body, PrimitiveType.Sphere, hood, new Vector3(0, 1.45f, 0.15f), new Vector3(1.12f, 1.0f, 0.95f));
+            Parts.Box(body, lib.chrome, new Vector3(-0.55f, 1.2f, 0.3f), new Vector3(0.03f, 0.6f, 0.03f));
+            Parts.Box(body, lib.chrome, new Vector3(0.55f, 1.2f, 0.3f), new Vector3(0.03f, 0.6f, 0.03f));
+
+            // rider on the saddle, pedalling
+            Parts.Box(body, lib.rubber, new Vector3(0, 1.0f, 1.55f), new Vector3(0.18f, 0.06f, 0.26f));
+            var rider = Parts.Group("Rider", body).transform;
+            rider.localPosition = new Vector3(0, 1.05f, 1.55f);
+            Parts.Add(rider, PrimitiveType.Capsule, lib.shirt, new Vector3(0, 0.42f, 0.08f), new Vector3(0.38f, 0.36f, 0.26f), new Vector3(15, 0, 0));
+            Parts.Add(rider, PrimitiveType.Sphere, lib.skin, new Vector3(0, 0.9f, 0.2f), new Vector3(0.22f, 0.25f, 0.24f));
+            Parts.Add(rider, PrimitiveType.Sphere, lib.signboards.Length > 0 ? lib.signboards[0] : lib.white,
+                new Vector3(0, 1.0f, 0.18f), new Vector3(0.24f, 0.08f, 0.25f));
+            Parts.Box(rider, lib.skin, new Vector3(-0.2f, 0.45f, 0.35f), new Vector3(0.08f, 0.08f, 0.5f), new Vector3(20, 0, 0));
+            Parts.Box(rider, lib.skin, new Vector3(0.2f, 0.45f, 0.35f), new Vector3(0.08f, 0.08f, 0.5f), new Vector3(20, 0, 0));
+            for (var side = -1; side <= 1; side += 2)
+            {
+                var leg = Parts.Group(side < 0 ? "LeftLeg" : "RightLeg", rider).transform;
+                leg.localPosition = new Vector3(0.1f * side, 0, 0);
+                Parts.Box(leg, lib.lungi, new Vector3(0, -0.05f, 0.18f), new Vector3(0.13f, 0.14f, 0.4f), new Vector3(30, 0, 0));
+                Parts.Box(leg, lib.skin, new Vector3(0, -0.35f, 0.32f), new Vector3(0.08f, 0.4f, 0.08f));
+                model.legs.Add(leg);
+            }
+
+            // soft contact shadow so the rickshaw reads as grounded and shows its jump height
+            model.shadow = Parts.Add(root.transform, PrimitiveType.Quad, lib.shadowBlob,
+                new Vector3(0, 0.03f, 1.1f), new Vector3(1.4f, 2.8f, 1f), new Vector3(90, 0, 0), false).transform;
+            return model;
+        }
+
+        // ------------------------------------------------------------------ traffic
+        private GameObject Bus(Transform parent)
+        {
+            var root = Parts.Group("Bus", parent).transform;
+            var paint = Parts.Pick(lib.busPaint, random, lib.white);
+            const float len = 10f, w = 2.5f, h = 3.0f;
+            Parts.Box(root, paint, new Vector3(0, 0.35f + h / 2, len / 2), new Vector3(w, h, len));
+            // window band on both sides and the windscreen
+            Parts.Box(root, lib.carGlass, new Vector3(0, 2.4f, len / 2 + 0.3f), new Vector3(w + 0.02f, 0.9f, len - 2.2f));
+            Parts.Box(root, lib.carGlass, new Vector3(0, 2.2f, len - 0.02f), new Vector3(w - 0.3f, 1.3f, 0.06f));
+            Parts.Box(root, lib.carGlass, new Vector3(0, 2.4f, 0.02f), new Vector3(w - 0.4f, 0.8f, 0.06f));
+            // contrasting stripe, roof, rooftop clutter
+            Parts.Box(root, Parts.Pick(lib.signboards, random, lib.white), new Vector3(0, 1.45f, len / 2), new Vector3(w + 0.03f, 0.25f, len - 0.2f));
+            Parts.Box(root, lib.roof, new Vector3(0, 0.35f + h + 0.03f, len / 2), new Vector3(w - 0.2f, 0.06f, len - 0.4f));
+            Parts.Box(root, lib.chrome, new Vector3(0, 0.35f + h + 0.2f, len * 0.35f), new Vector3(1.2f, 0.3f, 1.4f));
+            Parts.Box(root, lib.chrome, new Vector3(0.6f, 0.35f + h + 0.1f, len * 0.7f), new Vector3(0.7f, 0.15f, 0.7f));
+            // bumpers and lights
+            Parts.Box(root, lib.rubber, new Vector3(0, 0.55f, len + 0.08f), new Vector3(w, 0.3f, 0.16f));
+            Parts.Box(root, lib.rubber, new Vector3(0, 0.55f, -0.08f), new Vector3(w, 0.3f, 0.16f));
+            Parts.Box(root, lib.white, new Vector3(-0.9f, 0.9f, len + 0.01f), new Vector3(0.35f, 0.2f, 0.04f), default, false);
+            Parts.Box(root, lib.white, new Vector3(0.9f, 0.9f, len + 0.01f), new Vector3(0.35f, 0.2f, 0.04f), default, false);
+            foreach (var z in new[] { 2.0f, 8.0f })
+            {
+                Parts.Wheel(root, lib.rubber, lib.chrome, new Vector3(-w / 2 + 0.05f, 0.5f, z), 0.5f, 0.3f);
+                Parts.Wheel(root, lib.rubber, lib.chrome, new Vector3(w / 2 - 0.05f, 0.5f, z), 0.5f, 0.3f);
+            }
+
+            return root.gameObject;
+        }
+
+        private GameObject Cng(Transform parent)
+        {
+            var root = Parts.Group("Cng", parent).transform;
+            var green = lib.cngPaint;
+            Parts.Box(root, green, new Vector3(0, 0.75f, 1.2f), new Vector3(1.35f, 0.75f, 2.2f));
+            Parts.Add(root, PrimitiveType.Sphere, green, new Vector3(0, 0.85f, 2.3f), new Vector3(1.2f, 0.8f, 0.8f));
+            // black canvas roof and cage sides
+            Parts.Box(root, lib.blackCanvas, new Vector3(0, 1.62f, 1.1f), new Vector3(1.45f, 0.08f, 2.1f));
+            Parts.Box(root, lib.carGlass, new Vector3(0, 1.35f, 2.2f), new Vector3(1.2f, 0.5f, 0.05f), new Vector3(-15, 0, 0));
+            for (var z = 0.3f; z <= 1.9f; z += 0.4f)
+            {
+                Parts.Box(root, lib.chrome, new Vector3(-0.7f, 1.3f, z), new Vector3(0.03f, 0.6f, 0.03f));
+                Parts.Box(root, lib.chrome, new Vector3(0.7f, 1.3f, z), new Vector3(0.03f, 0.6f, 0.03f));
+            }
+
+            Parts.Box(root, green, new Vector3(-0.7f, 1.3f, 1.1f), new Vector3(0.04f, 0.04f, 1.8f));
+            Parts.Box(root, green, new Vector3(0.7f, 1.3f, 1.1f), new Vector3(0.04f, 0.04f, 1.8f));
+            Parts.Box(root, lib.white, new Vector3(0, 0.95f, 2.72f), new Vector3(0.25f, 0.15f, 0.04f), default, false);
+            Parts.Wheel(root, lib.rubber, lib.chrome, new Vector3(0, 0.28f, 2.35f), 0.28f, 0.15f);
+            Parts.Wheel(root, lib.rubber, lib.chrome, new Vector3(-0.62f, 0.28f, 0.4f), 0.28f, 0.15f);
+            Parts.Wheel(root, lib.rubber, lib.chrome, new Vector3(0.62f, 0.28f, 0.4f), 0.28f, 0.15f);
+            return root.gameObject;
+        }
+
+        private GameObject Cow(Transform parent)
+        {
+            var root = Parts.Group("Cow", parent).transform;
+            // stands across the road at a slight angle, as cows do
+            var cow = Parts.Group("Body", root).transform;
+            cow.localPosition = new Vector3(0, 0, 1.1f);
+            cow.localRotation = Quaternion.Euler(0, 65f + (float)random.NextDouble() * 50f, 0);
+            Parts.Add(cow, PrimitiveType.Capsule, lib.cowHide, new Vector3(0, 1.0f, 0), new Vector3(0.75f, 0.9f, 0.75f), new Vector3(90, 0, 0));
+            Parts.Add(cow, PrimitiveType.Sphere, lib.cowHide, new Vector3(0, 1.35f, -0.35f), new Vector3(0.45f, 0.35f, 0.5f));
+            Parts.Box(cow, lib.cowHide, new Vector3(0, 1.15f, 1.05f), new Vector3(0.32f, 0.32f, 0.55f), new Vector3(25, 0, 0));
+            Parts.Box(cow, lib.cowDark, new Vector3(0, 1.05f, 1.32f), new Vector3(0.24f, 0.2f, 0.12f));
+            Parts.Box(cow, lib.white, new Vector3(-0.15f, 1.4f, 0.95f), new Vector3(0.04f, 0.18f, 0.04f), new Vector3(0, 0, 30));
+            Parts.Box(cow, lib.white, new Vector3(0.15f, 1.4f, 0.95f), new Vector3(0.04f, 0.18f, 0.04f), new Vector3(0, 0, -30));
+            foreach (var x in new[] { -0.22f, 0.22f })
+            foreach (var z in new[] { -0.45f, 0.45f })
+                Parts.Box(cow, lib.cowDark, new Vector3(x, 0.38f, z), new Vector3(0.1f, 0.76f, 0.1f));
+            Parts.Box(cow, lib.cowDark, new Vector3(0, 0.85f, -0.85f), new Vector3(0.04f, 0.6f, 0.04f), new Vector3(15, 0, 0));
+            return root.gameObject;
+        }
+
+        private GameObject Pothole(Transform parent)
+        {
+            var root = Parts.Group("Pothole", parent).transform;
+            Parts.Add(root, PrimitiveType.Cylinder, lib.kerb, new Vector3(0, 0.005f, 0.7f), new Vector3(1.5f, 0.005f, 1.5f), default, false);
+            Parts.Add(root, PrimitiveType.Cylinder, lib.potholeMat, new Vector3(0, 0.012f, 0.7f), new Vector3(1.25f, 0.005f, 1.3f), default, false);
+            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(0.1f, 0.015f, 0.75f), new Vector3(0.7f, 0.003f, 0.6f), default, false);
+            return root.gameObject;
+        }
+
+        private GameObject Puddle(Transform parent)
+        {
+            var root = Parts.Group("Puddle", parent).transform;
+            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(0, 0.01f, 1.1f), new Vector3(2.4f, 0.004f, 2.2f), default, false);
+            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(0.6f, 0.01f, 0.4f), new Vector3(1.2f, 0.004f, 1.0f), default, false);
+            return root.gameObject;
+        }
+
+        private GameObject RepairKit(Transform parent)
+        {
+            var root = Parts.Group("RepairKit", parent).transform;
+            var spin = Parts.Group("Spin", root).transform;
+            spin.localPosition = new Vector3(0, 0.6f, 0.5f);
+            spin.gameObject.AddComponent<Spinner>();
+            Parts.Box(spin, lib.repairKit, Vector3.zero, new Vector3(0.7f, 0.45f, 0.5f));
+            Parts.Box(spin, lib.white, new Vector3(0, 0, -0.26f), new Vector3(0.12f, 0.32f, 0.02f), default, false);
+            Parts.Box(spin, lib.white, new Vector3(0, 0, -0.26f), new Vector3(0.32f, 0.12f, 0.02f), default, false);
+            Parts.Box(spin, lib.chrome, new Vector3(0, 0.27f, 0), new Vector3(0.3f, 0.06f, 0.06f));
+            return root.gameObject;
+        }
+    }
+
+    /// <summary>Animates the rickshaw: wheels, pedalling, lean and the jump shadow.</summary>
+    public sealed class RickshawModel : MonoBehaviour
+    {
+        public Transform body;
+        public Transform shadow;
+        public readonly System.Collections.Generic.List<Transform> wheels = new System.Collections.Generic.List<Transform>();
+        public readonly System.Collections.Generic.List<Transform> legs = new System.Collections.Generic.List<Transform>();
+        private float crank;
+        private Renderer[] renderers;
+
+        public void Animate(float speed, float height, float lean, bool wrecked, bool visible, float dt)
+        {
+            crank += speed * dt * 2.2f;
+            foreach (var w in wheels) w.localRotation = Quaternion.Euler(crank * Mathf.Rad2Deg / 1.5f, 0, 0);
+            for (var i = 0; i < legs.Count; i++)
+                legs[i].localRotation = Quaternion.Euler(Mathf.Sin(crank + i * Mathf.PI) * 25f, 0, 0);
+
+            body.localPosition = new Vector3(0, height, 0);
+            body.localRotation = wrecked
+                ? Quaternion.Euler(0, 25f, 70f)
+                : Quaternion.Euler(-height * 6f, lean * 4f, -lean * 10f);
+            var s = Mathf.Clamp01(1f - height / 3f);
+            shadow.localScale = new Vector3(1.4f * s, 2.8f * s, 1f);
+            if (renderers == null) renderers = body.GetComponentsInChildren<Renderer>();
+            foreach (var r in renderers) r.enabled = visible;
+        }
+    }
+
+    /// <summary>Turns and bobs a pickup so it catches the eye.</summary>
+    public sealed class Spinner : MonoBehaviour
+    {
+        private Vector3 basePosition;
+
+        private void Awake() => basePosition = transform.localPosition;
+
+        private void Update()
+        {
+            transform.Rotate(0, 120f * Time.deltaTime, 0, Space.World);
+            transform.localPosition = basePosition + Vector3.up * (0.15f * Mathf.Sin(Time.time * 4f));
+        }
+    }
+}
