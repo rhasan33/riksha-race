@@ -1,0 +1,10 @@
+---
+tags: [decisions]
+---
+# Decisions
+- 2026-12-17: Moved from 2D libGDX to Unity 3D for a realistic look ([[RR-001 2D libGDX prototype]]).
+- 2026-12-17: Use real downloaded models (Sketchfab CC-BY) over hand-built ones ([[RR-005 Real 3D models (CC-BY)]]).
+- 2026-12-17: Switched from top-down to an NFS-style chase camera in landscape ([[RR-007 NFS-style chase camera and landscape]]).
+- 2026-12-17: Aim for high quality on the S24 Ultra while holding 60 fps ([[RR-012 High-quality settings for the S24 Ultra]]).
+- 2026-12-17: Tickets and working memory live in this vault, inside the repo so every machine sees the same notes ([[RR-020 Obsidian vault for tickets and memory]]).
+- Reference: github.com/gamedev-skills/awesome-gamedev-agent-skills (read only, not installed).

@@ -1,0 +1,26 @@
+---
+id: RR-018
+title: Art preview sheet for approval
+status: todo
+area: art
+created: 2026-12-17
+updated: 2026-12-17
+tags: [ticket, art]
+---
+# RR-018 Art preview sheet for approval
+
+**Status:** To do
+
+## What
+Sheet of signboards, facades, characters and the rider for the owner to approve before they go in.
+
+## Commits
+- none yet
+
+## Related
+- [[RR-013 Living pedestrians]]
+- [[RR-014 Pedalling rider on the rickshaw]]
+- [[RR-015 Real buildings, open shops and Bangla signboards]]
+
+## Log
+- 2026-12-17: ticket created.

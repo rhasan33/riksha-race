@@ -28,3 +28,7 @@ __pycache__/
 .DS_Store
 *.slnx
 /.utmp/
+
+# Obsidian per-device state
+vault/.obsidian/workspace*.json
+vault/.trash/

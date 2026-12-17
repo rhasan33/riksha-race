@@ -1,0 +1,34 @@
+---
+tags: [board]
+---
+# Board
+
+Ticket ids run RR-001 upwards. Update a ticket's `status` and this board together.
+
+## In progress
+- [[RR-012 High-quality settings for the S24 Ultra]]
+
+## In review
+- [[RR-010 Professional scoring]]
+- [[RR-011 Professional HUD, pause and results]]
+
+## To do
+- [[RR-013 Living pedestrians]]
+- [[RR-014 Pedalling rider on the rickshaw]]
+- [[RR-015 Real buildings, open shops and Bangla signboards]]
+- [[RR-016 Krishnachura trees]]
+- [[RR-017 Warm Dhaka sky and haze]]
+- [[RR-018 Art preview sheet for approval]]
+- [[RR-019 Denser traffic]]
+
+## Done
+- [[RR-001 2D libGDX prototype]]
+- [[RR-002 Port game logic to Unity C# with tests]]
+- [[RR-003 Unity project, URP and Android build]]
+- [[RR-004 CC0 textures and sky]]
+- [[RR-005 Real 3D models (CC-BY)]]
+- [[RR-006 Install on the Galaxy S24 Ultra]]
+- [[RR-007 NFS-style chase camera and landscape]]
+- [[RR-008 Realistic worn road]]
+- [[RR-009 Hatirjheel lakeside and flyovers]]
+- [[RR-020 Obsidian vault for tickets and memory]]
