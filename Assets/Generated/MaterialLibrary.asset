@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d5ad327319ba4df982e8de4853a8c1c, type: 3}
+  m_Name: MaterialLibrary
+  m_EditorClassIdentifier: RikshaRace.Game::RikshaRace.Game.MaterialLibrary
+  asphalt: {fileID: 2100000, guid: c8bd5a74f66ac4922ad344eb2f66d3e4, type: 2}
+  laneMarking: {fileID: 2100000, guid: e18ccd8a8550e43edad68ddfec425236, type: 2}
+  kerb: {fileID: 2100000, guid: 07dedbfa7aa0a4ac7b715a30864d63ae, type: 2}
+  sidewalk: {fileID: 2100000, guid: 71adda0fdd3644d32ac2dd2f093b36c6, type: 2}
+  potholeMat: {fileID: 2100000, guid: 6d4ccdcedd8514810851439a2fcd8459, type: 2}
+  water: {fileID: 2100000, guid: 503457d05dce9405f841ff5d36af7923, type: 2}
+  facades:
+  - {fileID: 2100000, guid: 8cbbce66aaef9408cbb8c9667d6b178f, type: 2}
+  - {fileID: 2100000, guid: da785370c926045f8a7510dabb8cb8df, type: 2}
+  - {fileID: 2100000, guid: 33e43f84e9a734daf83c73aec3e5ac32, type: 2}
+  - {fileID: 2100000, guid: 24ca00aa0aa994f239e04acaa7f1d798, type: 2}
+  - {fileID: 2100000, guid: ac56b1a846f994c95bf7c04fdfced171, type: 2}
+  - {fileID: 2100000, guid: d9a08dc619d5644c2bf9922e20a55ed8, type: 2}
+  brick: {fileID: 2100000, guid: d525088cef90c412ab101523e6347f6a, type: 2}
+  roof: {fileID: 2100000, guid: 12b84c2a446784721a5c348162fbd025, type: 2}
+  windowGlass: {fileID: 2100000, guid: 40d96945bad734c64a76d705d532f34c, type: 2}
+  signboards:
+  - {fileID: 2100000, guid: fb0b713c163514f3f8fd6f3867ae3491, type: 2}
+  - {fileID: 2100000, guid: 9e8fae061a0eb436986b03c164deddd4, type: 2}
+  - {fileID: 2100000, guid: e258ccb40b053486f98e83927f4c50e2, type: 2}
+  - {fileID: 2100000, guid: 38d0a71df46174946ab69705d2ff9301, type: 2}
+  - {fileID: 2100000, guid: 7def252df6cd44ed099bab81f50a401c, type: 2}
+  shutter: {fileID: 2100000, guid: ec58d1f2e529143d7bbff157933dc731, type: 2}
+  waterTank: {fileID: 2100000, guid: 3902ac7a5bfa94a31b3d0c31325321c2, type: 2}
+  busPaint:
+  - {fileID: 2100000, guid: 07e87c7e922a94ba4b4f2e1287791a18, type: 2}
+  - {fileID: 2100000, guid: c0f42f459e2db4b6796b6c2cd3291a9f, type: 2}
+  - {fileID: 2100000, guid: e61984363fc5f4270bac0a6f73cadb53, type: 2}
+  cngPaint: {fileID: 2100000, guid: 361cbafc7acc0477e80d72f33fd6e615, type: 2}
+  hoodFabric:
+  - {fileID: 2100000, guid: 19b9100f8324b4147b8325223cb680ee, type: 2}
+  - {fileID: 2100000, guid: 0bf8042a0d95141bab16aa1b4c276a1c, type: 2}
+  - {fileID: 2100000, guid: 3a3bf389e23a14b949bbc2e9b1b4038a, type: 2}
+  rickshawPaint: {fileID: 2100000, guid: 8da62fee57c3249f6862aea39cae3988, type: 2}
+  chrome: {fileID: 2100000, guid: 0003c2c27eb694396a0c108f41db316c, type: 2}
+  rubber: {fileID: 2100000, guid: aa731e31ccc974e40b38c6c384579043, type: 2}
+  carGlass: {fileID: 2100000, guid: 58af389cdb0af4173af595dfb09ffb9b, type: 2}
+  blackCanvas: {fileID: 2100000, guid: 4d8039c1476a24d7bb7141abc3e87ccf, type: 2}
+  skin: {fileID: 2100000, guid: 6d737ff1538e94e8bb1a944696c9b273, type: 2}
+  lungi: {fileID: 2100000, guid: 256397764847c48b3a51c2bed4321f7b, type: 2}
+  shirt: {fileID: 2100000, guid: 12b66d68bc89543fe858d60c657c3822, type: 2}
+  cowHide: {fileID: 2100000, guid: 2e81d5fde67aa41ffb71b6df67e8a91b, type: 2}
+  cowDark: {fileID: 2100000, guid: 279764889a7fc40d5bcbb19e3b96a49c, type: 2}
+  bark: {fileID: 2100000, guid: 86a10f77cf79d41949cedf6a901ca9d1, type: 2}
+  foliage: {fileID: 2100000, guid: 161873113f2ae4e6ba19ebc8340a4ca5, type: 2}
+  repairKit: {fileID: 2100000, guid: 3f0f09db2fe5f428d9dd3e085ac668d1, type: 2}
+  white: {fileID: 2100000, guid: 64846c38dc7214cf1b119696a7885607, type: 2}
+  pole: {fileID: 2100000, guid: b9ddfeeb2a51c4cfb89a45334a5ec4ee, type: 2}
+  wire: {fileID: 2100000, guid: 88abf4db07b124823adc2fc0daf5dc47, type: 2}
+  sparks: {fileID: 2100000, guid: 465d034118c134d24ac60f782c647070, type: 2}
+  smoke: {fileID: 2100000, guid: e128720c059c8445bad0b666ab5c2134, type: 2}
+  shadowBlob: {fileID: 2100000, guid: 8fd788ec0f918485f9952cd5377cb6ad, type: 2}
