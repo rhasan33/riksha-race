@@ -14,7 +14,7 @@ namespace RikshaRace.Game
             var main = sparks.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.7f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(4f, 11f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.06f, 0.16f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.09f);
             main.gravityModifier = 2.5f;
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.85f, 0.4f), new Color(1f, 0.45f, 0.1f));
             var shape = sparks.shape;
@@ -22,7 +22,15 @@ namespace RikshaRace.Game
             shape.radius = 0.3f;
             var renderer = sparks.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Stretch;
-            renderer.velocityScale = 0.05f;
+            renderer.velocityScale = 0.012f;
+            renderer.lengthScale = 1f;
+            // a short glowing trail behind each spark instead of a long stick
+            var trails = sparks.trails;
+            trails.enabled = true;
+            trails.lifetime = new ParticleSystem.MinMaxCurve(0.08f);
+            trails.widthOverTrail = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 1, 1, 0));
+            trails.dieWithParticles = true;
+            renderer.trailMaterial = lib.sparks;
 
             smoke = Create("Smoke", lib.smoke, parent);
             var sm = smoke.main;
