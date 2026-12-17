@@ -23,9 +23,10 @@ namespace RikshaRace.Game
             if (Session == null) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { richText = false, wordWrap = true };
 
-            // Lay out on a 1080-wide reference so it scales with the screen.
-            var scale = Screen.width / 1080f;
-            var w = 1080f;
+            // Lay out on a reference where the short side is 1080 units, so it scales with
+            // the screen in either orientation.
+            var scale = Mathf.Min(Screen.width, Screen.height) / 1080f;
+            var w = Screen.width / scale;
             var h = Screen.height / scale;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
 
@@ -40,7 +41,8 @@ namespace RikshaRace.Game
                 Text(new Rect(w - 440, 120, 400, 50), $"BEST {Mathf.Max(Session.Best, world.Score)}", 34, TextAnchor.UpperRight, Color.white);
             }
 
-            var panel = new Rect(90, h * 0.3f, w - 180, 720);
+            var panelWidth = Mathf.Min(w - 180, 1000f);
+            var panel = new Rect((w - panelWidth) / 2, (h - 720) / 2, panelWidth, 720);
             switch (Session.Phase)
             {
                 case Phase.Ready:
