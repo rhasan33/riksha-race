@@ -26,3 +26,4 @@ crashlytics-build.properties
 # Python / OS
 __pycache__/
 .DS_Store
+*.slnx
