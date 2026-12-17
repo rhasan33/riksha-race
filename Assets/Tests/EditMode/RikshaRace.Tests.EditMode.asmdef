@@ -3,6 +3,7 @@
     "rootNamespace": "RikshaRace.Tests",
     "references": [
         "RikshaRace.Logic",
+        "RikshaRace.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

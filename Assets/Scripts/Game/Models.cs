@@ -10,12 +10,21 @@ namespace RikshaRace.Game
     public sealed class Models
     {
         private readonly MaterialLibrary lib;
+        private readonly ModelLibrary real;
         private readonly System.Random random = new System.Random(17);
 
-        public Models(MaterialLibrary lib) => this.lib = lib;
+        public Models(MaterialLibrary lib, ModelLibrary real = null)
+        {
+            this.lib = lib;
+            this.real = real;
+        }
 
         public GameObject Build(ObstacleKind kind, Transform parent)
         {
+            var entry = RealModel(kind);
+            if (entry != null && entry.IsSet)
+                return ModelFitting.Instantiate(entry, parent, ObstacleSpec.Of(kind).Length, kind.ToString());
+
             switch (kind)
             {
                 case ObstacleKind.Bus: return Bus(parent);
@@ -23,8 +32,31 @@ namespace RikshaRace.Game
                 case ObstacleKind.Cow: return Cow(parent);
                 case ObstacleKind.Pothole: return Pothole(parent);
                 case ObstacleKind.Puddle: return Puddle(parent);
+                case ObstacleKind.Rickshaw: return OtherRickshaw(parent);
                 default: return RepairKit(parent);
             }
+        }
+
+        private ModelEntry RealModel(ObstacleKind kind)
+        {
+            if (real == null) return null;
+            switch (kind)
+            {
+                case ObstacleKind.Bus: return real.bus;
+                case ObstacleKind.Cng: return real.cng;
+                case ObstacleKind.Cow: return real.cow;
+                case ObstacleKind.Rickshaw: return real.rickshaw;
+                default: return null;
+            }
+        }
+
+        /// <summary>Another rickshaw in traffic, ridden slowly ahead of the player.</summary>
+        private GameObject OtherRickshaw(Transform parent)
+        {
+            var model = Rickshaw(parent);
+            Parts.Remove(model.shadow.gameObject);
+            model.gameObject.AddComponent<IdlePedalling>().model = model;
+            return model.gameObject;
         }
 
         // ------------------------------------------------------------------ rickshaw
@@ -34,6 +66,13 @@ namespace RikshaRace.Game
             var body = Parts.Group("Body", root.transform).transform;
             var model = root.AddComponent<RickshawModel>();
             model.body = body;
+            if (real != null && real.rickshaw.IsSet)
+            {
+                ModelFitting.Instantiate(real.rickshaw, body, Tuning.RickshawLength, "Model");
+                model.shadow = Parts.Add(root.transform, PrimitiveType.Quad, lib.shadowBlob,
+                    new Vector3(0, 0.03f, 1.3f), new Vector3(1.4f, 2.8f, 1f), new Vector3(90, 0, 0), false).transform;
+                return model;
+            }
 
             var paint = lib.rickshawPaint;
             // chassis bar from the rear axle to the front fork
@@ -176,8 +215,16 @@ namespace RikshaRace.Game
         private GameObject Puddle(Transform parent)
         {
             var root = Parts.Group("Puddle", parent).transform;
-            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(0, 0.01f, 1.1f), new Vector3(2.4f, 0.004f, 2.2f), default, false);
-            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(0.6f, 0.01f, 0.4f), new Vector3(1.2f, 0.004f, 1.0f), default, false);
+            // a few overlapping, squashed blobs make an irregular puddle outline
+            for (var i = 0; i < 5; i++)
+            {
+                var x = (float)(random.NextDouble() - 0.5) * 1.2f;
+                var z = 0.4f + (float)random.NextDouble() * 1.4f;
+                var sx = 0.8f + (float)random.NextDouble() * 1.0f;
+                var sz = 0.6f + (float)random.NextDouble() * 0.8f;
+                Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(x, 0.008f + i * 0.0005f, z),
+                    new Vector3(sx, 0.003f, sz), new Vector3(0, (float)random.NextDouble() * 180f, 0), false);
+            }
             return root.gameObject;
         }
 
@@ -217,10 +264,18 @@ namespace RikshaRace.Game
                 ? Quaternion.Euler(0, 25f, 70f)
                 : Quaternion.Euler(-height * 6f, lean * 4f, -lean * 10f);
             var s = Mathf.Clamp01(1f - height / 3f);
-            shadow.localScale = new Vector3(1.4f * s, 2.8f * s, 1f);
+            if (shadow != null) shadow.localScale = new Vector3(1.4f * s, 2.8f * s, 1f);
             if (renderers == null) renderers = body.GetComponentsInChildren<Renderer>();
             foreach (var r in renderers) r.enabled = visible;
         }
+    }
+
+    /// <summary>Keeps a traffic rickshaw's wheels and rider moving.</summary>
+    public sealed class IdlePedalling : MonoBehaviour
+    {
+        public RickshawModel model;
+
+        private void Update() => model.Animate(4f, 0f, 0f, false, true, Time.deltaTime);
     }
 
     /// <summary>Turns and bobs a pickup so it catches the eye.</summary>

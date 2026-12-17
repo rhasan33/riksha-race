@@ -17,13 +17,15 @@ namespace RikshaRace.Game
         private const float BuildingLine = RoadHalfWidth + FootpathWidth;
 
         private readonly MaterialLibrary lib;
+        private readonly ModelLibrary real;
         private readonly Transform root;
         private readonly System.Random random = new System.Random(2024);
         private readonly List<Transform> segments = new List<Transform>();
 
-        public Street(MaterialLibrary lib, Transform parent)
+        public Street(MaterialLibrary lib, Transform parent, ModelLibrary real = null)
         {
             this.lib = lib;
+            this.real = real;
             root = Parts.Group("Street", parent).transform;
             for (var i = 0; i < SegmentCount; i++)
             {
@@ -158,11 +160,34 @@ namespace RikshaRace.Game
                 }
             }
 
+            // people on the footpath
+            if (real != null && real.pedestrians.Length > 0)
+            {
+                var count = random.Next(1, 4);
+                for (var p = 0; p < count; p++)
+                {
+                    var entry = real.pedestrians[random.Next(real.pedestrians.Length)];
+                    if (!entry.IsSet) continue;
+                    var person = ModelFitting.Instantiate(entry, seg, Rand(1.55f, 1.8f), "Pedestrian", fitHeight: true);
+                    person.transform.localPosition = new Vector3(side * (RoadHalfWidth + Rand(0.6f, FootpathWidth - 0.4f)), 0.2f, Rand(1f, SegmentLength - 1f));
+                    person.transform.localRotation = Quaternion.Euler(0, Rand(0f, 360f), 0);
+                }
+            }
+
             // trees on some footpaths
             if (random.NextDouble() < 0.6)
             {
                 var tz = Rand(9f, 20f);
                 var tx = side * (RoadHalfWidth + FootpathWidth * 0.55f);
+                var treeEntry = real != null && real.trees.Length > 0 ? real.trees[random.Next(real.trees.Length)] : null;
+                if (treeEntry != null && treeEntry.IsSet)
+                {
+                    var tree = ModelFitting.Instantiate(treeEntry, seg, Rand(6f, 8f), "Tree", fitHeight: true);
+                    tree.transform.localPosition = new Vector3(tx, 0.2f, tz);
+                    tree.transform.localRotation = Quaternion.Euler(0, Rand(0f, 360f), 0);
+                    return;
+                }
+
                 Parts.Add(seg, PrimitiveType.Cylinder, lib.bark, new Vector3(tx, 1.6f, tz), new Vector3(0.35f, 1.6f, 0.35f));
                 for (var c = 0; c < 4; c++)
                     Parts.Add(seg, PrimitiveType.Sphere, lib.foliage,

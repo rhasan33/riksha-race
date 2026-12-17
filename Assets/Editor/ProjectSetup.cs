@@ -35,7 +35,8 @@ namespace RikshaRace.EditorTools
             var pipeline = CreatePipeline();
             var library = CreateMaterials();
             var profile = CreatePostProcessing();
-            CreateScene(library, profile);
+            var realModels = CreateModelLibrary();
+            CreateScene(library, profile, realModels);
             ConfigurePlayer();
             AssetDatabase.SaveAssets();
             Debug.Log($"Riksha Race set up with {pipeline.name}");
@@ -319,7 +320,59 @@ namespace RikshaRace.EditorTools
         }
 
         // ------------------------------------------------------------------ scene
-        private static void CreateScene(MaterialLibrary library, VolumeProfile profile)
+        // ------------------------------------------------------------------ real models
+        private const string ModelsDir = "Assets/Models";
+
+        /// <summary>
+        /// Fills the model library from Assets/Models/&lt;slot&gt;/. A slot folder holds one model
+        /// file (glb, gltf, fbx or obj) and optionally yaw.txt with the degrees to turn it so it
+        /// faces +Z. trees/ and pedestrians/ hold one sub-folder per model.
+        /// </summary>
+        private static ModelLibrary CreateModelLibrary()
+        {
+            var path = $"{GeneratedDir}/ModelLibrary.asset";
+            var lib = AssetDatabase.LoadAssetAtPath<ModelLibrary>(path);
+            if (lib == null)
+            {
+                lib = ScriptableObject.CreateInstance<ModelLibrary>();
+                AssetDatabase.CreateAsset(lib, path);
+            }
+
+            lib.rickshaw = Entry($"{ModelsDir}/rickshaw");
+            lib.bus = Entry($"{ModelsDir}/bus");
+            lib.cng = Entry($"{ModelsDir}/cng");
+            lib.cow = Entry($"{ModelsDir}/cow");
+            lib.trees = Entries($"{ModelsDir}/trees");
+            lib.pedestrians = Entries($"{ModelsDir}/pedestrians");
+            EditorUtility.SetDirty(lib);
+            return lib;
+        }
+
+        private static readonly string[] ModelExtensions = { ".glb", ".gltf", ".fbx", ".obj" };
+
+        private static ModelEntry Entry(string dir)
+        {
+            var entry = new ModelEntry();
+            if (!Directory.Exists(dir)) return entry;
+            var file = Directory.GetFiles(dir)
+                .Where(f => ModelExtensions.Contains(Path.GetExtension(f).ToLowerInvariant()))
+                .OrderBy(f => f).FirstOrDefault();
+            if (file == null) return entry;
+            entry.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(file.Replace('\\', '/'));
+            var yawFile = Path.Combine(dir, "yaw.txt");
+            if (File.Exists(yawFile) && float.TryParse(File.ReadAllText(yawFile).Trim(),
+                    System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var yaw))
+                entry.yaw = yaw;
+            if (entry.prefab == null) Debug.LogWarning($"Could not load a model from {file}");
+            return entry;
+        }
+
+        private static ModelEntry[] Entries(string dir) =>
+            Directory.Exists(dir)
+                ? Directory.GetDirectories(dir).OrderBy(d => d).Select(Entry).Where(e => e.IsSet).ToArray()
+                : new ModelEntry[0];
+
+        private static void CreateScene(MaterialLibrary library, VolumeProfile profile, ModelLibrary realModels)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -362,6 +415,7 @@ namespace RikshaRace.EditorTools
 
             var game = new GameObject("Game").AddComponent<GameBootstrap>();
             game.materials = library;
+            game.realModels = realModels;
             game.soundEffects = new[] { "bell", "horn", "crash", "jump", "repair", "game_over" }
                 .Select(n => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/{n}.wav")).ToArray();
             game.music = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/music.wav");

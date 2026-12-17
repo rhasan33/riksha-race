@@ -12,6 +12,9 @@ namespace RikshaRace.Game
     {
         public MaterialLibrary materials;
 
+        [Tooltip("Optional real 3D models; anything missing uses the built-in models.")]
+        public ModelLibrary realModels;
+
         [Tooltip("One clip per Sfx value, in enum order: Bell, Horn, Crash, Jump, Repair, GameOver.")]
         public AudioClip[] soundEffects;
 
@@ -37,8 +40,8 @@ namespace RikshaRace.Game
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
-            models = new Models(materials);
-            street = new Street(materials, transform);
+            models = new Models(materials, realModels);
+            street = new Street(materials, transform, realModels);
             traffic = Parts.Group("Traffic", transform).transform;
             rickshaw = models.Rickshaw(transform);
             effects = new Effects(materials, transform);
