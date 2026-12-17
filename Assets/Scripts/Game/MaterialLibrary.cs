@@ -31,6 +31,15 @@ namespace RikshaRace.Game
         public Material[] signboards;
         public Material shutter;
         public Material waterTank;
+        public Material signs;
+        public Material goods;
+        public Material shopInterior;
+        public Material tubeLight;
+        public Material awning;
+        public Material cloth;
+        public Material clothShop;
+        public Material grille;
+        public Material rust;
 
         [Header("Vehicles")]
         public Material[] busPaint;

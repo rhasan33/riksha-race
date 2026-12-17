@@ -58,15 +58,18 @@ namespace RikshaRace.EditorTools
                     changed = true;
                 }
 
-                if (file == "ao" && importer.sRGBTexture)
+                // the AO map, and the grime detail map (URP doubles detail albedo, so it must be linear)
+                if ((file == "ao" || file == "grime") && importer.sRGBTexture)
                 {
                     importer.sRGBTexture = false;
                     changed = true;
                 }
 
-                if (importer.maxTextureSize != 1024)
+                // drawn textures keep their full size: the signboard atlas is 1024 x 4096
+                var maxSize = path.Replace('\\', '/').Contains("/generated/") ? 4096 : 1024;
+                if (importer.maxTextureSize != maxSize)
                 {
-                    importer.maxTextureSize = 1024;
+                    importer.maxTextureSize = maxSize;
                     changed = true;
                 }
 
@@ -201,6 +204,49 @@ namespace RikshaRace.EditorTools
             return m;
         }
 
+        private static Color Paint(string hex)
+        {
+            var c = Hex(hex) * 1.45f;
+            c.a = 1f;
+            return c;
+        }
+
+        /// <summary>A material showing one of the textures drawn by tools/make_art.swift.</summary>
+        private static Material Drawn(string name, string texture, float smoothness, float glow)
+        {
+            var m = Lit(name, Color.white, smoothness);
+            var tex = Tex("generated", texture);
+            m.SetTexture("_BaseMap", tex);
+            if (glow > 0f)
+            {
+                m.SetTexture("_EmissionMap", tex);
+                Glow(m, new Color(glow, glow, glow));
+            }
+
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        private static void Glow(Material m, Color emission)
+        {
+            m.SetColor("_EmissionColor", emission);
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(m);
+        }
+
+        /// <summary>Darkens a wall with monsoon streaks and damp, through the detail map.</summary>
+        private static void Grime(Material m)
+        {
+            var grime = Tex("generated", "grime");
+            if (grime == null) return;
+            m.SetTexture("_DetailAlbedoMap", grime);
+            m.SetTextureScale("_DetailAlbedoMap", new Vector2(0.45f, 0.3f));
+            m.SetFloat("_DetailAlbedoMapScale", 1f);
+            m.EnableKeyword("_DETAIL_MULX2");
+            EditorUtility.SetDirty(m);
+        }
+
         private static Material Particle(string name, Texture2D texture, bool additive)
         {
             var path = $"{MaterialsDir}/{name}.mat";
@@ -278,18 +324,22 @@ namespace RikshaRace.EditorTools
             lib.potholeMat = Lit("Pothole", Hex("#2a2622"), 0.5f, slot: "asphalt", tiling: new Vector2(0.6f, 0.6f));
             lib.water = Lit("Water", Hex("#3c4650"), 0.97f, 0.1f);
 
+            // building walls are UV-mapped in 2.5 m tiles by BuildingKit
             lib.facades = new[]
             {
-                Lit("FacadeCream", Hex("#e6d6b8"), 0.15f, slot: "plaster", tiling: new Vector2(2f, 3f)),
-                Lit("FacadePink", Hex("#d9a99c"), 0.15f, slot: "plaster", tiling: new Vector2(2f, 3f)),
-                Lit("FacadeMint", Hex("#b9cdb4"), 0.15f, slot: "plaster", tiling: new Vector2(2f, 3f)),
-                Lit("FacadeGrey", Hex("#b8b4ae"), 0.15f, slot: "plaster2", tiling: new Vector2(2f, 3f)),
-                Lit("FacadeYellow", Hex("#e3c27a"), 0.15f, slot: "plaster2", tiling: new Vector2(2f, 3f)),
-                Lit("FacadeBrick", Color.white, 0.15f, slot: "brick", tiling: new Vector2(3f, 4f)),
+                // the plaster texture is a mid grey, so the paint colours are lifted to read as paint
+                Lit("FacadeCream", Paint("#f3e4c4"), 0.15f, slot: "plaster", tiling: Vector2.one),
+                Lit("FacadePink", Paint("#eab9aa"), 0.15f, slot: "plaster", tiling: Vector2.one),
+                Lit("FacadeMint", Paint("#c4e2cc"), 0.15f, slot: "plaster", tiling: Vector2.one),
+                Lit("FacadeWhite", Paint("#f2f0ea"), 0.15f, slot: "plaster", tiling: Vector2.one),
+                Lit("FacadeYellow", Paint("#f2d48a"), 0.15f, slot: "plaster", tiling: Vector2.one),
+                Lit("FacadeSky", Paint("#b5d3ea"), 0.15f, slot: "plaster", tiling: Vector2.one),
+                Lit("FacadeOld", Hex("#d8cfc0"), 0.15f, slot: "plaster2", tiling: Vector2.one),
+                Lit("FacadeBrick", Color.white, 0.15f, slot: "brick", tiling: new Vector2(1.6f, 1.6f)),
             };
             lib.brick = Lit("Brick", Color.white, 0.15f, slot: "brick", tiling: new Vector2(2f, 1f));
             lib.roof = Lit("Roof", Hex("#a8a49c"), 0.15f, slot: "concrete", tiling: new Vector2(3f, 3f));
-            lib.windowGlass = Lit("WindowGlass", Hex("#1d2a33"), 0.92f, 0.3f);
+            lib.windowGlass = Lit("WindowGlass", Hex("#3d4f5c"), 0.93f, 0.25f);
             lib.signboards = new[]
             {
                 Lit("SignRed", Hex("#c8282d"), 0.6f),
@@ -300,6 +350,18 @@ namespace RikshaRace.EditorTools
             };
             lib.shutter = Lit("Shutter", Hex("#7d7f82"), 0.45f, 0.6f, slot: "metal", tiling: new Vector2(2f, 2f));
             lib.waterTank = Lit("WaterTank", Hex("#1d1f24"), 0.35f);
+            lib.signs = Drawn("Signboards", "signs", 0.35f, 0.3f);
+            lib.goods = Drawn("Goods", "goods", 0.2f, 0.12f);
+            lib.awning = Drawn("Awning", "awning", 0.15f, 0f);
+            lib.cloth = Drawn("Laundry", "cloth", 0.1f, 0f);
+            lib.clothShop = Drawn("ClothShop", "cloth", 0.1f, 0.12f);
+            lib.shopInterior = Lit("ShopInterior", Hex("#e6d9c0"), 0.2f, slot: "plaster", tiling: Vector2.one);
+            Glow(lib.shopInterior, Hex("#4a3d2a"));
+            lib.tubeLight = Lit("TubeLight", Color.white, 0.5f);
+            Glow(lib.tubeLight, new Color(4f, 4f, 3.8f));
+            lib.grille = Lit("Grille", Hex("#1f2a26"), 0.45f, 0.6f);
+            lib.rust = Lit("Rebar", Hex("#6b3a1f"), 0.25f, 0.4f);
+            foreach (var facade in lib.facades) Grime(facade);
 
             lib.busPaint = new[]
             {

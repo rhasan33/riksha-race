@@ -38,6 +38,8 @@ namespace RikshaRace.Game
         private readonly Transform root;
         private readonly System.Random random = new System.Random(2024);
         private readonly List<Transform> segments = new List<Transform>();
+        private readonly BuildingKit buildings;
+        private readonly List<float> shopScratch = new List<float>();
         private readonly List<(Transform segment, float side, float z)> shops = new List<(Transform, float, float)>();
 
         public Street(MaterialLibrary lib, Transform parent, ModelLibrary real = null)
@@ -45,6 +47,7 @@ namespace RikshaRace.Game
             this.lib = lib;
             this.real = real;
             root = Parts.Group("Street", parent).transform;
+            buildings = new BuildingKit(lib, random);
             for (var i = 0; i < SegmentCount; i++)
             {
                 var seg = BuildSegment(i);
@@ -115,7 +118,9 @@ namespace RikshaRace.Game
                     continue;
                 }
 
-                Buildings(seg, side);
+                shopScratch.Clear();
+                buildings.Build(seg, side, BuildingLine, SegmentLength, shopScratch);
+                foreach (var z in shopScratch) shops.Add((seg, side, z));
                 StreetFurniture(seg, side);
             }
 
@@ -214,60 +219,6 @@ namespace RikshaRace.Game
         }
 
         private float Rand(float min, float max) => min + (float)random.NextDouble() * (max - min);
-
-        private void Buildings(Transform seg, float side)
-        {
-            var z = 0f;
-            while (z < SegmentLength - 0.5f)
-            {
-                var width = Mathf.Min(Rand(6f, 11f), SegmentLength - z);
-                var depth = Rand(10f, 16f);
-                var floors = random.Next(3, 10);
-                var height = floors * 3.1f + 0.6f;
-                var facade = Parts.Pick(lib.facades, random, lib.white);
-                var b = Parts.Group("Building", seg).transform;
-                b.localPosition = new Vector3(side * (BuildingLine + depth / 2 + Rand(0f, 0.6f)), 0, z + width / 2);
-
-                Parts.Box(b, facade, new Vector3(0, height / 2, 0), new Vector3(depth, height, width - 0.15f));
-                Parts.Box(b, lib.roof, new Vector3(0, height + 0.05f, 0), new Vector3(depth - 0.3f, 0.1f, width - 0.45f));
-                // parapet
-                Parts.Box(b, facade, new Vector3(-side * (depth / 2 - 0.1f), height + 0.45f, 0), new Vector3(0.2f, 0.9f, width - 0.15f));
-
-                // street-facing windows with sunshades, one row per floor
-                var faceX = -side * (depth / 2 + 0.02f);
-                for (var f = 1; f < floors; f++)
-                {
-                    var y = f * 3.1f + 1.3f;
-                    for (var wz = -width / 2 + 1.2f; wz < width / 2 - 0.8f; wz += 1.9f)
-                    {
-                        Parts.Box(b, lib.windowGlass, new Vector3(faceX, y, wz + 0.4f), new Vector3(0.04f, 1.3f, 1.1f), default, false);
-                        Parts.Box(b, facade, new Vector3(faceX - side * 0.2f, y + 0.8f, wz + 0.4f), new Vector3(0.4f, 0.06f, 1.3f));
-                    }
-
-                    if (random.NextDouble() < 0.35)
-                        Parts.Box(b, lib.chrome, new Vector3(faceX - side * 0.5f, y - 0.6f, 0), new Vector3(1.0f, 0.08f, width * 0.5f));
-                }
-
-                shops.Add((seg, side, z + width / 2));
-
-                // shop front: rolling shutter and a bright signboard
-                Parts.Box(b, lib.shutter, new Vector3(faceX, 1.3f, 0), new Vector3(0.05f, 2.4f, width - 1f), default, false);
-                Parts.Box(b, Parts.Pick(lib.signboards, random, lib.white), new Vector3(faceX - side * 0.15f, 3.0f, 0),
-                    new Vector3(0.12f, 0.9f, width - 0.8f));
-
-                // rooftop clutter seen from above
-                var tanks = random.Next(1, 3);
-                for (var t = 0; t < tanks; t++)
-                    Parts.Add(b, PrimitiveType.Cylinder, lib.waterTank,
-                        new Vector3(Rand(-depth / 3, depth / 3), height + 0.75f, Rand(-width / 3, width / 3)), new Vector3(1.2f, 0.65f, 1.2f));
-                if (random.NextDouble() < 0.6)
-                    Parts.Box(b, facade, new Vector3(Rand(-depth / 4, depth / 4), height + 1.2f, Rand(-width / 4, width / 4)), new Vector3(2.5f, 2.4f, 2.5f));
-                if (random.NextDouble() < 0.4)
-                    Parts.Box(b, lib.brick, new Vector3(0, height + 0.6f, -width / 2 + 0.6f), new Vector3(depth * 0.6f, 1.2f, 0.25f));
-
-                z += width;
-            }
-        }
 
         private void StreetFurniture(Transform seg, float side)
         {
