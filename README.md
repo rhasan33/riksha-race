@@ -54,9 +54,10 @@ Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults re
 
 There are no hand-placed objects. `Assets/Editor/ProjectSetup.cs`
 (**Riksha Race > Set Up Project**) generates the URP pipeline, the materials,
-the post-processing and the `Main` scene. At runtime the street, buildings,
-traffic and rickshaw are assembled from primitives with physically based
-materials.
+the post-processing and the `Main` scene. At runtime the street and buildings
+are assembled from primitives with physically based materials. The rickshaw,
+bus, CNG, cow, trees and pedestrians use the real 3D models in `Assets/Models`
+when present, and fall back to primitive-built ones otherwise.
 
 | Path | What it holds |
 | --- | --- |
@@ -64,6 +65,7 @@ materials.
 | `Assets/Tests/EditMode` | NUnit tests for the rules. |
 | `Assets/Scripts/Game` | 3D models, street, camera, effects, HUD and input. |
 | `Assets/Editor` | Project setup and Android build. |
+| `Assets/Models` | 3D models from Sketchfab (CC BY 4.0); authors and links in [`Assets/Models/CREDITS.md`](Assets/Models/CREDITS.md). |
 | `Assets/Textures` | CC0 textures and sky from [Poly Haven](https://polyhaven.com), see `CREDITS.md`. |
 | `Assets/Audio` | Sound effects and music, synthesized by `tools/gen_audio.py`. |
 | `tools/` | `fetch_textures.py` downloads the textures; `gen_audio.py` makes the sounds. |
