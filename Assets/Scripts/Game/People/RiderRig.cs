@@ -46,7 +46,7 @@ namespace RikshaRace.Game
             if (entry == null || !entry.IsSet) return null;
             // the model's own pedals are frozen in place; swap them for a crank that turns
             foreach (var r in rickshawBody.GetComponentsInChildren<Renderer>())
-                if (r.name.ToLowerInvariant().Contains("paddle")) r.enabled = false;
+                if (r.name.ToLowerInvariant().Contains("paddle")) r.gameObject.SetActive(false);
             var holder = ModelFitting.Instantiate(entry, rickshawBody, height, "Rider", fitHeight: true);
             foreach (var animator in holder.GetComponentsInChildren<Animator>()) animator.enabled = false;
             Dress(holder, lib);
@@ -78,8 +78,9 @@ namespace RikshaRace.Game
             {
                 var name = r.sharedMaterial != null ? r.sharedMaterial.name : "";
                 Material swap = null;
-                // the old man's moustache; the teeth poke through the closed mouth
-                if (name.Contains("Beard") || name.Contains("Teeth")) r.enabled = false;
+                // the old man's moustache; the teeth poke through the closed mouth. Switched off as
+                // objects, since the rickshaw re-enables every renderer when it shows itself.
+                if (name.Contains("Beard") || name.Contains("Teeth")) r.gameObject.SetActive(false);
                 else if (name.Contains("Hair")) swap = lib.riderHair;
                 else if (name.Contains("Outfit_Bottom")) swap = lib.riderLungi;
                 else if (name.Contains("Outfit_Top")) swap = lib.riderShirt;
@@ -99,9 +100,13 @@ namespace RikshaRace.Game
             var cap = Parts.Add(body, PrimitiveType.Sphere, hair, Vector3.zero, Vector3.one);
             cap.name = "Hair";
             cap.transform.SetParent(null, false);
+            // measured against the head's own up axis, so the forward lean doesn't shift it
+            var up = (crown - head.position).normalized;
+            var forward = Vector3.ProjectOnPlane(body.forward, up).normalized;
             cap.transform.SetPositionAndRotation(
-                Vector3.Lerp(head.position, crown, 0.6f) - body.forward * 0.018f, body.rotation);
-            cap.transform.localScale = new Vector3(0.19f, 0.15f, 0.215f);
+                Vector3.Lerp(head.position, crown, 0.6f) - up * 0.07f - forward * 0.012f,
+                Quaternion.LookRotation(forward, up));
+            cap.transform.localScale = new Vector3(0.2f, 0.12f, 0.225f);
             cap.transform.SetParent(head, true);
         }
 
