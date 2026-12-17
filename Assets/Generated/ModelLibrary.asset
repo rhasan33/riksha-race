@@ -94,3 +94,12 @@ MonoBehaviour:
     - idle
     clipSpeeds:
     - 0
+  rider:
+    prefab: {fileID: 8128668236925612103, guid: 975c517989899416ca83da70ebb8562c, type: 3}
+    yaw: 0
+    clips:
+    - {fileID: 1483669091474106331, guid: 975c517989899416ca83da70ebb8562c, type: 3}
+    clipRoles:
+    - walk
+    clipSpeeds:
+    - 1.22
