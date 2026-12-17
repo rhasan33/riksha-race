@@ -1,0 +1,403 @@
+using System.IO;
+using System.Linq;
+using RikshaRace.Game;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace RikshaRace.EditorTools
+{
+    /// <summary>
+    /// Generates everything that would otherwise be hand-made in the editor: render pipeline,
+    /// materials from the CC0 textures, post-processing, the main scene and Android settings.
+    /// Run from the menu (Riksha Race > Set Up Project) or in batch mode with
+    /// -executeMethod RikshaRace.EditorTools.ProjectSetup.Run
+    /// </summary>
+    public static class ProjectSetup
+    {
+        private const string SettingsDir = "Assets/Settings";
+        private const string MaterialsDir = "Assets/Generated/Materials";
+        private const string GeneratedDir = "Assets/Generated";
+        private const string TexturesDir = "Assets/Textures";
+        public const string ScenePath = "Assets/Scenes/Main.unity";
+
+        [MenuItem("Riksha Race/Set Up Project")]
+        public static void Run()
+        {
+            Directory.CreateDirectory(SettingsDir);
+            Directory.CreateDirectory(MaterialsDir);
+            Directory.CreateDirectory("Assets/Scenes");
+
+            ConfigureTextureImports();
+            var pipeline = CreatePipeline();
+            var library = CreateMaterials();
+            var profile = CreatePostProcessing();
+            CreateScene(library, profile);
+            ConfigurePlayer();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Riksha Race set up with {pipeline.name}");
+        }
+
+        // ------------------------------------------------------------------ textures
+        private static void ConfigureTextureImports()
+        {
+            if (!Directory.Exists(TexturesDir)) return;
+            foreach (var path in Directory.GetFiles(TexturesDir, "*.*", SearchOption.AllDirectories))
+            {
+                if (path.EndsWith(".meta")) continue;
+                if (!(AssetImporter.GetAtPath(path) is TextureImporter importer)) continue;
+                var file = Path.GetFileNameWithoutExtension(path);
+                var changed = false;
+                if (file == "normal" && importer.textureType != TextureImporterType.NormalMap)
+                {
+                    importer.textureType = TextureImporterType.NormalMap;
+                    changed = true;
+                }
+
+                if (file == "ao" && importer.sRGBTexture)
+                {
+                    importer.sRGBTexture = false;
+                    changed = true;
+                }
+
+                if (importer.maxTextureSize != 1024)
+                {
+                    importer.maxTextureSize = 1024;
+                    changed = true;
+                }
+
+                if (changed) importer.SaveAndReimport();
+            }
+        }
+
+        private static Texture2D Tex(string slot, string map) =>
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesDir}/{slot}/{map}.jpg") ??
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexturesDir}/{slot}/{map}.png");
+
+        // ------------------------------------------------------------------ pipeline
+        private static UniversalRenderPipelineAsset CreatePipeline()
+        {
+            var assetPath = $"{SettingsDir}/URP.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(assetPath);
+            if (asset == null)
+            {
+                var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+                renderer.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(
+                    "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+                AssetDatabase.CreateAsset(renderer, $"{SettingsDir}/URP_Renderer.asset");
+                asset = UniversalRenderPipelineAsset.Create(renderer);
+                AssetDatabase.CreateAsset(asset, assetPath);
+            }
+
+            asset.supportsHDR = true;
+            asset.msaaSampleCount = 4;
+            asset.shadowDistance = 90f;
+            asset.shadowCascadeCount = 2;
+            asset.renderScale = 1f;
+            EditorUtility.SetDirty(asset);
+
+            GraphicsSettings.defaultRenderPipeline = asset;
+            var current = QualitySettings.GetQualityLevel();
+            for (var i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = asset;
+            }
+
+            QualitySettings.SetQualityLevel(current, false);
+            return asset;
+        }
+
+        // ------------------------------------------------------------------ materials
+        private static Material Lit(string name, Color color, float smoothness = 0.3f, float metallic = 0f,
+            string slot = null, Vector2? tiling = null)
+        {
+            var path = $"{MaterialsDir}/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Smoothness", smoothness);
+            m.SetFloat("_Metallic", metallic);
+            if (slot != null)
+            {
+                var albedo = Tex(slot, "albedo");
+                var normal = Tex(slot, "normal");
+                var ao = Tex(slot, "ao");
+                if (albedo != null) m.SetTexture("_BaseMap", albedo);
+                if (normal != null)
+                {
+                    m.SetTexture("_BumpMap", normal);
+                    m.SetFloat("_BumpScale", 1f);
+                    m.EnableKeyword("_NORMALMAP");
+                }
+
+                if (ao != null)
+                {
+                    m.SetTexture("_OcclusionMap", ao);
+                    m.EnableKeyword("_OCCLUSIONMAP");
+                }
+
+                m.SetTextureScale("_BaseMap", tiling ?? Vector2.one);
+            }
+
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        private static Material Particle(string name, Texture2D texture, bool additive)
+        {
+            var path = $"{MaterialsDir}/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+
+            m.SetTexture("_BaseMap", texture);
+            m.SetFloat("_Surface", 1f); // transparent
+            m.SetFloat("_Blend", additive ? 2f : 0f); // additive or alpha
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetInt("_SrcBlend", (int)(additive ? BlendMode.One : BlendMode.SrcAlpha));
+            m.SetInt("_DstBlend", (int)(additive ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
+            m.SetInt("_ZWrite", 0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>A soft round dot used for sparks, smoke and the contact shadow.</summary>
+        private static Texture2D SoftDot()
+        {
+            var path = $"{GeneratedDir}/soft_dot.png";
+            if (!File.Exists(path))
+            {
+                const int size = 64;
+                var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                for (var y = 0; y < size; y++)
+                for (var x = 0; x < size; x++)
+                {
+                    var d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(size / 2f, size / 2f)) / (size / 2f);
+                    var a = Mathf.Clamp01(1f - d);
+                    tex.SetPixel(x, y, new Color(1, 1, 1, a * a));
+                }
+
+                File.WriteAllBytes(path, tex.EncodeToPNG());
+                AssetDatabase.ImportAsset(path);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                importer.alphaIsTransparency = true;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        private static Color Hex(string hex) => ColorUtility.TryParseHTMLString(hex, out var c) ? c : Color.magenta;
+
+        private static MaterialLibrary CreateMaterials()
+        {
+            var path = $"{GeneratedDir}/MaterialLibrary.asset";
+            var lib = AssetDatabase.LoadAssetAtPath<MaterialLibrary>(path);
+            if (lib == null)
+            {
+                lib = ScriptableObject.CreateInstance<MaterialLibrary>();
+                AssetDatabase.CreateAsset(lib, path);
+            }
+
+            var dot = SoftDot();
+
+            lib.asphalt = Lit("Asphalt", Color.white, 0.25f, slot: "asphalt", tiling: new Vector2(2.7f, 6f));
+            lib.laneMarking = Lit("LaneMarking", Hex("#e8e4d4"), 0.35f);
+            lib.kerb = Lit("Kerb", Hex("#9c968a"), 0.2f, slot: "concrete", tiling: new Vector2(1f, 6f));
+            lib.sidewalk = Lit("Sidewalk", Color.white, 0.2f, slot: "sidewalk", tiling: new Vector2(1.5f, 10f));
+            lib.potholeMat = Lit("Pothole", Hex("#2a2622"), 0.5f, slot: "asphalt", tiling: new Vector2(0.6f, 0.6f));
+            lib.water = Lit("Water", Hex("#3c4650"), 0.97f, 0.1f);
+
+            lib.facades = new[]
+            {
+                Lit("FacadeCream", Hex("#e6d6b8"), 0.15f, slot: "plaster", tiling: new Vector2(2f, 3f)),
+                Lit("FacadePink", Hex("#d9a99c"), 0.15f, slot: "plaster", tiling: new Vector2(2f, 3f)),
+                Lit("FacadeMint", Hex("#b9cdb4"), 0.15f, slot: "plaster", tiling: new Vector2(2f, 3f)),
+                Lit("FacadeGrey", Hex("#b8b4ae"), 0.15f, slot: "plaster2", tiling: new Vector2(2f, 3f)),
+                Lit("FacadeYellow", Hex("#e3c27a"), 0.15f, slot: "plaster2", tiling: new Vector2(2f, 3f)),
+                Lit("FacadeBrick", Color.white, 0.15f, slot: "brick", tiling: new Vector2(3f, 4f)),
+            };
+            lib.brick = Lit("Brick", Color.white, 0.15f, slot: "brick", tiling: new Vector2(2f, 1f));
+            lib.roof = Lit("Roof", Hex("#a8a49c"), 0.15f, slot: "concrete", tiling: new Vector2(3f, 3f));
+            lib.windowGlass = Lit("WindowGlass", Hex("#1d2a33"), 0.92f, 0.3f);
+            lib.signboards = new[]
+            {
+                Lit("SignRed", Hex("#c8282d"), 0.6f),
+                Lit("SignGreen", Hex("#1f8a4c"), 0.6f),
+                Lit("SignBlue", Hex("#2456a6"), 0.6f),
+                Lit("SignYellow", Hex("#f2c21b"), 0.6f),
+                Lit("SignPink", Hex("#d6337f"), 0.6f),
+            };
+            lib.shutter = Lit("Shutter", Hex("#7d7f82"), 0.45f, 0.6f, slot: "metal", tiling: new Vector2(2f, 2f));
+            lib.waterTank = Lit("WaterTank", Hex("#1d1f24"), 0.35f);
+
+            lib.busPaint = new[]
+            {
+                Lit("BusRed", Hex("#b4232a"), 0.55f, 0.2f),
+                Lit("BusGreen", Hex("#1e6b43"), 0.55f, 0.2f),
+                Lit("BusBlue", Hex("#1f4d8f"), 0.55f, 0.2f),
+            };
+            lib.cngPaint = Lit("CngGreen", Hex("#2f8f3a"), 0.6f, 0.2f);
+            lib.hoodFabric = new[]
+            {
+                Lit("HoodRed", Hex("#b3202e"), 0.35f, slot: "fabric", tiling: new Vector2(2f, 2f)),
+                Lit("HoodBlue", Hex("#283f9b"), 0.35f, slot: "fabric", tiling: new Vector2(2f, 2f)),
+                Lit("HoodGreen", Hex("#2b7a3b"), 0.35f, slot: "fabric", tiling: new Vector2(2f, 2f)),
+            };
+            lib.rickshawPaint = Lit("RickshawPaint", Hex("#1e57b8"), 0.6f, 0.3f);
+            lib.chrome = Lit("Chrome", Hex("#c9ccd1"), 0.85f, 1f);
+            lib.rubber = Lit("Rubber", Hex("#1a1a1a"), 0.2f);
+            lib.carGlass = Lit("CarGlass", Hex("#1a252c"), 0.95f, 0.4f);
+            lib.blackCanvas = Lit("BlackCanvas", Hex("#202020"), 0.15f, slot: "fabric", tiling: new Vector2(2f, 2f));
+
+            lib.skin = Lit("Skin", Hex("#8d5a3b"), 0.35f);
+            lib.lungi = Lit("Lungi", Hex("#2c4a8a"), 0.2f, slot: "fabric", tiling: new Vector2(3f, 3f));
+            lib.shirt = Lit("Shirt", Hex("#e9e6dc"), 0.2f, slot: "fabric", tiling: new Vector2(3f, 3f));
+            lib.cowHide = Lit("CowHide", Hex("#d8cfc0"), 0.25f);
+            lib.cowDark = Lit("CowDark", Hex("#5b4636"), 0.25f);
+            lib.bark = Lit("Bark", Color.white, 0.1f, slot: "bark", tiling: new Vector2(1f, 2f));
+            lib.foliage = Lit("Foliage", Hex("#3f6e2c"), 0.1f);
+
+            lib.repairKit = Lit("RepairKit", Hex("#f07a1a"), 0.55f);
+            lib.white = Lit("White", Hex("#efefe8"), 0.4f);
+            lib.pole = Lit("Pole", Hex("#6e6a64"), 0.2f, slot: "concrete", tiling: new Vector2(1f, 4f));
+            lib.wire = Lit("Wire", Hex("#121212"), 0.3f);
+            lib.sparks = Particle("Sparks", dot, true);
+            lib.smoke = Particle("Smoke", dot, false);
+            lib.shadowBlob = Particle("ShadowBlob", dot, false);
+            lib.shadowBlob.SetColor("_BaseColor", new Color(0, 0, 0, 0.55f));
+
+            EditorUtility.SetDirty(lib);
+            return lib;
+        }
+
+        // ------------------------------------------------------------------ post-processing
+        private static VolumeProfile CreatePostProcessing()
+        {
+            var path = $"{SettingsDir}/PostProcessing.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (existing != null) AssetDatabase.DeleteAsset(path);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+
+            var tonemap = profile.Add<Tonemapping>(true);
+            tonemap.mode.Override(TonemappingMode.ACES);
+            var bloom = profile.Add<Bloom>(true);
+            bloom.intensity.Override(0.5f);
+            bloom.threshold.Override(1.0f);
+            var colour = profile.Add<ColorAdjustments>(true);
+            colour.postExposure.Override(0.25f);
+            colour.contrast.Override(12f);
+            colour.saturation.Override(8f);
+            colour.colorFilter.Override(new Color(1f, 0.96f, 0.9f));
+            var vignette = profile.Add<Vignette>(true);
+            vignette.intensity.Override(0.22f);
+            vignette.smoothness.Override(0.5f);
+
+            foreach (var component in profile.components) AssetDatabase.AddObjectToAsset(component, profile);
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
+        // ------------------------------------------------------------------ scene
+        private static void CreateScene(MaterialLibrary library, VolumeProfile profile)
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var cameraGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            var camera = cameraGo.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.Skybox;
+            cameraGo.AddComponent<AudioListener>();
+            var cameraData = cameraGo.AddComponent<UniversalAdditionalCameraData>();
+            cameraData.renderPostProcessing = true;
+            cameraData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+
+            // late-afternoon sun, low and warm, so buildings throw long shadows across the road
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.88f, 0.72f);
+            sun.intensity = 1.6f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.85f;
+            sunGo.transform.rotation = Quaternion.Euler(38f, -55f, 0f);
+
+            var volumeGo = new GameObject("Post Processing");
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = profile;
+
+            RenderSettings.sun = sun;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.68f, 0.78f);
+            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.5f, 0.45f);
+            RenderSettings.ambientGroundColor = new Color(0.25f, 0.22f, 0.2f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.82f, 0.76f, 0.68f);
+            RenderSettings.fogStartDistance = 55f;
+            RenderSettings.fogEndDistance = 120f;
+            var sky = CreateSkybox();
+            if (sky != null) RenderSettings.skybox = sky;
+
+            var game = new GameObject("Game").AddComponent<GameBootstrap>();
+            game.materials = library;
+            game.soundEffects = new[] { "bell", "horn", "crash", "jump", "repair", "game_over" }
+                .Select(n => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/{n}.wav")).ToArray();
+            game.music = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/music.wav");
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        private static Material CreateSkybox()
+        {
+            var hdri = AssetDatabase.FindAssets("t:Texture", new[] { $"{TexturesDir}/sky" })
+                .Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault();
+            if (hdri == null) return null;
+            var path = $"{MaterialsDir}/Sky.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Skybox/Panoramic"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+
+            m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture>(hdri));
+            m.SetFloat("_Exposure", 1.1f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        // ------------------------------------------------------------------ player
+        private static void ConfigurePlayer()
+        {
+            PlayerSettings.companyName = "rhasan";
+            PlayerSettings.productName = "Riksha Race";
+            PlayerSettings.bundleVersion = "0.2.0";
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.rhasan.riksharace");
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.bundleVersionCode = 2;
+            EditorUserBuildSettings.buildAppBundle = false;
+        }
+    }
+}
