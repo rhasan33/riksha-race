@@ -70,10 +70,12 @@ class RikshaRaceGame : ApplicationAdapter() {
             is GameEvent.Hit -> {
                 shake.add(event.kind.damage / 50f)
                 particles.sparks(Layout.RICKSHAW_X + 24f, y)
+                Gdx.input.vibrate((event.kind.damage * 3).toInt())
             }
             GameEvent.Wrecked -> {
                 shake.add(1f)
                 particles.sparks(Layout.RICKSHAW_X, y, count = 40)
+                Gdx.input.vibrate(400)
             }
             else -> Unit
         }
