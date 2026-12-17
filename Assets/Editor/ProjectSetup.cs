@@ -203,7 +203,7 @@ namespace RikshaRace.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        private static Color Hex(string hex) => ColorUtility.TryParseHTMLString(hex, out var c) ? c : Color.magenta;
+        private static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
 
         private static MaterialLibrary CreateMaterials()
         {
