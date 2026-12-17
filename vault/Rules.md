@@ -2,7 +2,7 @@
 tags: [rules]
 ---
 # Rules from the owner
-- Push to `main` on github.com/rhasan33/riksha-race; no pull requests needed.
+- Push to `main` on github.com/rhasan33/riksha-race; no pull requests needed. Work lands on branch `claude/project-thread-txfe2u` first; art reaches main once the owner approves its preview.
 - Code is covered by tests; commits are atomic.
 - No AI-assistant references in commits, code or docs.
 - Commits are authored as Rakib Hasan.

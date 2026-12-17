@@ -1,7 +1,7 @@
 ---
 id: RR-018
 title: Art preview sheet for approval
-status: todo
+status: in-progress
 area: art
 created: 2026-12-17
 updated: 2026-12-17
@@ -9,7 +9,7 @@ tags: [ticket, art]
 ---
 # RR-018 Art preview sheet for approval
 
-**Status:** To do
+**Status:** In progress
 
 ## What
 Sheet of signboards, facades, characters and the rider for the owner to approve before they go in.
@@ -24,3 +24,4 @@ Sheet of signboards, facades, characters and the rider for the owner to approve 
 
 ## Log
 - 2026-12-17: ticket created.
+- 2026-12-17: Preview 1 (rider, people, quality) sent for approval. Preview 2 (buildings, shops, signboards, trees, sky) next.
