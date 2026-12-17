@@ -3,7 +3,7 @@ tags: [home]
 ---
 # Riksha Race
 
-Working memory for the game: read this, the [[Board]], [[Rules]] and [[Decisions]] before starting a task.
+Working memory for the game: read [[Next]] first, then this, the [[Board]], [[Rules]] and [[Decisions]] before starting a task.
 
 ## The game
 3D endless runner through Dhaka traffic on Android, landscape, chase camera. The run ends when the rickshaw is fully damaged. Target device: Galaxy S24 Ultra. Look: realistic, Hatirjheel-inspired, "NFS level".
