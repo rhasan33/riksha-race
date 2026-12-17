@@ -3,47 +3,66 @@ using UnityEngine;
 namespace RikshaRace.Game
 {
     /// <summary>
-    /// A steep, almost top-down chase camera. The distance adapts to the screen's aspect so
-    /// the whole road always fits across a portrait phone.
+    /// A low racing-game chase camera behind the rickshaw. It trails the rickshaw's lane changes
+    /// with a little lag and roll, widens its field of view as speed rises and shakes on hits.
     /// </summary>
     public sealed class CameraRig
     {
-        private const float Pitch = 52f;
-        private const float VisibleWidth = 15f;
-        private const float LookAhead = 11f;
+        private const float Height = 3.2f;
+        private const float Behind = 6.8f;
+        private const float LookAhead = 12f;
+        private const float LookHeight = 1.0f;
+        private const float BaseFov = 58f;
+        private const float MaxFovKick = 14f;
 
         private readonly Camera camera;
         private float shake;
         private float time;
-        private Vector3 smoothedTarget;
+        private float x;
+        private float roll;
+        private bool started;
 
         public CameraRig(Camera camera)
         {
             this.camera = camera;
-            camera.fieldOfView = 55f;
-            camera.nearClipPlane = 0.5f;
-            camera.farClipPlane = 300f;
+            camera.fieldOfView = BaseFov;
+            camera.nearClipPlane = 0.3f;
+            camera.farClipPlane = 220f;
         }
 
         public void AddShake(float amount) => shake = Mathf.Clamp01(shake + amount);
 
-        public void Follow(Vector3 target, float dt)
+        /// <param name="target">The rickshaw's position on the road.</param>
+        /// <param name="speedFraction">0 at start speed, 1 at top speed.</param>
+        public void Follow(Vector3 target, float speedFraction, float dt)
         {
             time += dt;
             shake = Mathf.Max(0f, shake - 1.8f * dt);
-            smoothedTarget = smoothedTarget == Vector3.zero
-                ? target
-                : new Vector3(Mathf.Lerp(smoothedTarget.x, target.x * 0.35f, 1f - Mathf.Exp(-4f * dt)), 0f, target.z);
+            if (!started)
+            {
+                x = target.x;
+                started = true;
+            }
 
-            var halfH = Mathf.Atan(Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad) * camera.aspect);
-            var distance = Mathf.Max(18f, VisibleWidth * 0.5f / Mathf.Tan(halfH));
-            var focus = smoothedTarget + new Vector3(0, 0, LookAhead);
-            var rotation = Quaternion.Euler(Pitch, 0, 0);
-            var offset = rotation * new Vector3(0, 0, -distance);
+            var previous = x;
+            x = Mathf.Lerp(x, target.x, 1f - Mathf.Exp(-5f * dt));
+            var lateral = dt > 0f ? (x - previous) / dt : 0f;
+            roll = Mathf.Lerp(roll, -lateral * 1.6f, 1f - Mathf.Exp(-6f * dt));
 
-            var s = shake * shake * 0.6f;
+            var fov = BaseFov + MaxFovKick * Mathf.Clamp01(speedFraction);
+            camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, fov, 1f - Mathf.Exp(-2f * dt));
+
+            // a faint high-frequency rumble at speed, like riding on rough asphalt
+            var rumble = 0.012f * speedFraction;
+            var s = shake * shake * 0.5f + rumble;
             var jitter = new Vector3(Mathf.Sin(time * 71f), Mathf.Sin(time * 53f + 1.3f), 0) * s;
-            camera.transform.SetPositionAndRotation(focus + offset + jitter, rotation);
+
+            var position = new Vector3(x, Height, target.z - Behind) + jitter;
+            var lookAt = new Vector3(x * 0.85f, LookHeight, target.z + LookAhead);
+            var rotation = Quaternion.LookRotation(lookAt - position) * Quaternion.Euler(0, 0, roll);
+            camera.transform.SetPositionAndRotation(position, rotation);
         }
+
+        public void Reset() => started = false;
     }
 }

@@ -106,6 +106,7 @@ namespace RikshaRace.Game
             views.Clear();
             street.Reset();
             effects.Clear();
+            cameraRig.Reset();
             viewedWorld = session.World;
         }
 
@@ -144,7 +145,8 @@ namespace RikshaRace.Game
             }
 
             street.Follow(z);
-            cameraRig.Follow(new Vector3(Street.LaneX(r.LanePosition), 0, z), dt);
+            var speedFraction = Mathf.InverseLerp(Tuning.StartSpeed, Tuning.MaxSpeed, world.Speed);
+            cameraRig.Follow(new Vector3(Street.LaneX(r.LanePosition), 0, z), speedFraction, dt);
             effects.Smoke(rickshaw.transform.position + new Vector3(0, 1.2f + r.Height, 0), r.DamageFraction, dt);
         }
 
