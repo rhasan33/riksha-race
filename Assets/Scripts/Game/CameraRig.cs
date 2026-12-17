@@ -8,9 +8,9 @@ namespace RikshaRace.Game
     /// </summary>
     public sealed class CameraRig
     {
-        private const float Pitch = 62f;
-        private const float VisibleWidth = 17f;
-        private const float LookAhead = 9f;
+        private const float Pitch = 52f;
+        private const float VisibleWidth = 15f;
+        private const float LookAhead = 11f;
 
         private readonly Camera camera;
         private float shake;
