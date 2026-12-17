@@ -4,6 +4,14 @@ A 3D top-down endless runner for Android, made with Unity. Pedal a cycle
 rickshaw up a busy Dhaka street, dodge buses, CNGs, cows, potholes and
 puddles, and see how far you get before your rickshaw is wrecked.
 
+<table>
+  <tr>
+    <td><img src="docs/screenshots/title.png" alt="Title screen" width="240"></td>
+    <td><img src="docs/screenshots/gameplay.png" alt="Riding up the street past a cow and a puddle" width="240"></td>
+    <td><img src="docs/screenshots/wrecked.png" alt="Wrecked screen after a crash" width="240"></td>
+  </tr>
+</table>
+
 ## How to play
 
 - **Swipe left or right** to change lanes.
