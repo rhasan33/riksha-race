@@ -1,7 +1,7 @@
 """Synthesize every sound effect and the music loop for the game.
 
 Run from anywhere:  python3 tools/gen_audio.py
-Writes 16-bit mono WAV files to assets/audio/. Everything is generated from
+Writes 16-bit mono WAV files to Assets/Audio/. Everything is generated from
 oscillators, noise and a plucked-string model; no recordings are used.
 """
 import os
@@ -10,7 +10,7 @@ import wave
 import numpy as np
 
 RATE = 22050
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "audio")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Audio")
 rng = np.random.default_rng(1234)
 
 

@@ -1,10 +1,28 @@
-.gradle/
-build/
-local.properties
-*.iml
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+*.sln
+*.unityproj
+*.pidb
+*.booproj
+*.suo
+*.user
+*.userprefs
+.vs/
+.vscode/
 .idea/
-.DS_Store
-/android/release/
 *.apk
-*.keystore
+*.aab
+crashlytics-build.properties
+
+# Python / OS
 __pycache__/
+.DS_Store
