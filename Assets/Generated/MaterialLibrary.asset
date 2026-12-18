@@ -61,6 +61,17 @@ MonoBehaviour:
   rickshawSeat: {fileID: 2100000, guid: 480bdccea8e134191bb8b0c575808bee, type: 2}
   rickshawFrame: {fileID: 2100000, guid: 14fbd4560310a4d019a77f2aee172939, type: 2}
   clothShop: {fileID: 2100000, guid: 29fccd5777705455ebd7b1766bfbe750, type: 2}
+  kerbStriped: {fileID: 2100000, guid: 1a40d8e2bcbc6425da3f53234d7ef16b, type: 2}
+  soil: {fileID: 2100000, guid: ce64db5bf51584212a973fafaafe7dcf, type: 2}
+  hedge: {fileID: 2100000, guid: 86f4252ae8a32473ea47a307dd8086f2, type: 2}
+  leaves: {fileID: 2100000, guid: 71d02df6a553e46399a194e85a451ce9, type: 2}
+  wood: {fileID: 2100000, guid: 16525f2856fdd4af78422e9ab228dc94, type: 2}
+  fruitOranges: {fileID: 2100000, guid: fc79a2ba3338246578618084788362a7, type: 2}
+  fruitBananas: {fileID: 2100000, guid: abb7b99cb1c31467d8460af84edcdd62, type: 2}
+  crateBlue: {fileID: 2100000, guid: 6e4d595ecce754cf5b202469b4beec9b, type: 2}
+  crateRed: {fileID: 2100000, guid: a81787c6966a048b8ad3268a05a3ecbc, type: 2}
+  umbrellaBlue: {fileID: 2100000, guid: 311df317bd67f40a3b656fa2782027d4, type: 2}
+  umbrellaRed: {fileID: 2100000, guid: fbb7d27f5dd6c4a2a9736e4282dbae62, type: 2}
   grille: {fileID: 2100000, guid: 7f3cc364791d140a393b6a17ca5a0f4e, type: 2}
   rust: {fileID: 2100000, guid: 36f9d97bec804444dbdc9b07a629d555, type: 2}
   busPaint:
