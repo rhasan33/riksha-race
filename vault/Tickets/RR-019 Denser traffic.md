@@ -12,7 +12,7 @@ tags: [ticket, code]
 **Status:** To do
 
 ## What
-Traffic is sparse; add more vehicles while keeping a free lane.
+Traffic is sparse; add more vehicles while keeping a free lane. Per [[khilgaon-target.png]]: green CNGs, painted traffic rickshaws, white cars and cyclists.
 
 ## Commits
 - none yet
