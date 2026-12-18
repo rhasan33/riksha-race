@@ -330,6 +330,137 @@ save("lungi", width: 512, height: 512) { c in
     }
 }
 
+// ------------------------------------------------------------------ rickshaw art
+// Hand-painted rickshaw panels in the Dhaka style: big stylised flowers with layered petals and
+// leaves, bold yellow and green borders, and a scalloped fringe.
+
+func flower(_ c: CGContext, _ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, petals: Int, colours: [UInt32]) {
+    // leaves behind the flower
+    for i in 0..<4 {
+        let a = CGFloat(i) / 4 * .pi * 2 + .pi / 4
+        c.saveGState()
+        c.translateBy(x: x + cos(a) * radius * 0.95, y: y + sin(a) * radius * 0.95)
+        c.rotate(by: a)
+        c.setFillColor(rgb(0x1f8a3a).cgColor)
+        c.fillEllipse(in: CGRect(x: -radius * 0.55, y: -radius * 0.22, width: radius * 1.1, height: radius * 0.44))
+        c.setStrokeColor(rgb(0x0d4f1f).cgColor)
+        c.setLineWidth(max(2, radius * 0.04))
+        c.move(to: CGPoint(x: -radius * 0.5, y: 0)); c.addLine(to: CGPoint(x: radius * 0.5, y: 0))
+        c.strokePath()
+        c.restoreGState()
+    }
+    // rings of petals, darker outside to lighter inside
+    for (ring, colour) in colours.enumerated() {
+        let r = radius * (1 - CGFloat(ring) * 0.26)
+        for i in 0..<petals {
+            let a = (CGFloat(i) + (ring % 2 == 0 ? 0 : 0.5)) / CGFloat(petals) * .pi * 2
+            c.saveGState()
+            c.translateBy(x: x + cos(a) * r * 0.5, y: y + sin(a) * r * 0.5)
+            c.rotate(by: a)
+            c.setFillColor(rgb(colour).cgColor)
+            c.fillEllipse(in: CGRect(x: -r * 0.5, y: -r * 0.22, width: r, height: r * 0.44))
+            c.setStrokeColor(NSColor(white: 0, alpha: 0.35).cgColor)
+            c.setLineWidth(max(1.5, r * 0.02))
+            c.strokeEllipse(in: CGRect(x: -r * 0.5, y: -r * 0.22, width: r, height: r * 0.44))
+            c.restoreGState()
+        }
+    }
+    c.setFillColor(rgb(0xffd21f).cgColor)
+    c.fillEllipse(in: CGRect(x: x - radius * 0.2, y: y - radius * 0.2, width: radius * 0.4, height: radius * 0.4))
+    c.setFillColor(rgb(0x7a1a10).cgColor)
+    for i in 0..<10 {
+        let a = CGFloat(i) / 10 * .pi * 2
+        c.fillEllipse(in: CGRect(x: x + cos(a) * radius * 0.12 - 3, y: y + sin(a) * radius * 0.12 - 3, width: 6, height: 6))
+    }
+}
+
+func bands(_ c: CGContext, _ rect: CGRect, _ colours: [(UInt32, CGFloat)], vertical: Bool, fromEnd: Bool) {
+    var o: CGFloat = 0
+    for (colour, w) in colours {
+        c.setFillColor(rgb(colour).cgColor)
+        if vertical {
+            c.fill(CGRect(x: fromEnd ? rect.maxX - o - w : rect.minX + o, y: rect.minY, width: w, height: rect.height))
+        } else {
+            c.fill(CGRect(x: rect.minX, y: fromEnd ? rect.maxY - o - w : rect.minY + o, width: rect.width, height: w))
+        }
+        o += w
+    }
+}
+
+let border: [(UInt32, CGFloat)] = [(0x1f8a3a, 22), (0xffd21f, 26), (0x1f8a3a, 8), (0xffffff, 6)]
+
+// Hood: left half is the side of the hood (flower), right half the top and the rest.
+// CoreGraphics' origin is the bottom left, which is also the bottom of the texture in Unity.
+save("rickshaw_hood", width: 1024, height: 512) { c in
+    c.setFillColor(rgb(0xd01f1f).cgColor)
+    c.fill(CGRect(x: 0, y: 0, width: 1024, height: 512))
+    // side: border along the bottom and the front (right) edge, fringe at the bottom
+    let side = CGRect(x: 0, y: 0, width: 512, height: 512)
+    flower(c, 250, 290, 140, petals: 10, colours: [0xb3121b, 0xf04a3a, 0xff8a6a])
+    flower(c, 430, 430, 55, petals: 8, colours: [0x2b4fd0, 0x4f8ef0])
+    flower(c, 80, 450, 45, petals: 8, colours: [0xff9a1f, 0xffd21f])
+    flower(c, 90, 140, 50, petals: 8, colours: [0xc51a8a, 0xf06ac0])
+    bands(c, side, border, vertical: false, fromEnd: false)
+    bands(c, side, border, vertical: true, fromEnd: true)
+    // fringe: scallops along the very bottom
+    for i in 0..<16 {
+        let x = CGFloat(i) * 32
+        c.setFillColor(rgb(i % 2 == 0 ? 0xffd21f : 0x1f8a3a).cgColor)
+        c.fillEllipse(in: CGRect(x: x, y: -14, width: 32, height: 30))
+    }
+    // top: red with green and yellow stripes across
+    let top = CGRect(x: 512, y: 0, width: 512, height: 512)
+    for i in 0..<5 {
+        let y = 40 + CGFloat(i) * 100
+        c.setFillColor(rgb(0x1f8a3a).cgColor); c.fill(CGRect(x: top.minX, y: y, width: 512, height: 14))
+        c.setFillColor(rgb(0xffd21f).cgColor); c.fill(CGRect(x: top.minX, y: y + 14, width: 512, height: 8))
+    }
+    // vinyl sheen streaks
+    for _ in 0..<20 {
+        c.setFillColor(NSColor(white: 1, alpha: r(0.03, 0.07)).cgColor)
+        c.fill(CGRect(x: r(0, 1024), y: 0, width: r(4, 18), height: 512))
+    }
+}
+
+// Body: left half the yellow side panels with flowers, right half the painted green back panel.
+save("rickshaw_body", width: 1024, height: 512) { c in
+    c.setFillColor(rgb(0xf6c21a).cgColor)
+    c.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
+    let flowers: [UInt32] = [0xd01f1f, 0x2b4fd0, 0xc51a8a, 0xff7a1f]
+    for i in 0..<4 {
+        flower(c, 70 + CGFloat(i) * 125, 256, 52, petals: 8, colours: [flowers[i], 0xffffff])
+    }
+    bands(c, CGRect(x: 0, y: 0, width: 512, height: 512), [(0xd01f1f, 26), (0x1f8a3a, 12)], vertical: false, fromEnd: false)
+    bands(c, CGRect(x: 0, y: 0, width: 512, height: 512), [(0xd01f1f, 26), (0x1f8a3a, 12)], vertical: false, fromEnd: true)
+    // back panel
+    c.setFillColor(rgb(0x1f8a3a).cgColor)
+    c.fill(CGRect(x: 512, y: 0, width: 512, height: 512))
+    c.setFillColor(rgb(0x0f5a2a).cgColor)
+    c.fill(CGRect(x: 560, y: 60, width: 416, height: 392))
+    flower(c, 768, 256, 150, petals: 12, colours: [0xd01f1f, 0xf04a3a, 0xffd0a0])
+    flower(c, 610, 420, 45, petals: 8, colours: [0xffd21f, 0xffffff])
+    flower(c, 926, 420, 45, petals: 8, colours: [0xffd21f, 0xffffff])
+    flower(c, 610, 92, 45, petals: 8, colours: [0x2b4fd0, 0xffffff])
+    flower(c, 926, 92, 45, petals: 8, colours: [0x2b4fd0, 0xffffff])
+    bands(c, CGRect(x: 512, y: 0, width: 512, height: 512), [(0xffd21f, 20), (0xd01f1f, 10)], vertical: true, fromEnd: false)
+    bands(c, CGRect(x: 512, y: 0, width: 512, height: 512), [(0xffd21f, 20), (0xd01f1f, 10)], vertical: true, fromEnd: true)
+}
+
+// The puller's gamchha: a red cotton towel with a white check, tied round the head.
+save("gamchha", width: 256, height: 256) { c in
+    c.setFillColor(rgb(0xc8202a).cgColor)
+    c.fill(CGRect(x: 0, y: 0, width: 256, height: 256))
+    for i in 0..<4 {
+        let o = CGFloat(i) * 64
+        c.setFillColor(NSColor(white: 1, alpha: 0.75).cgColor)
+        c.fill(CGRect(x: o + 26, y: 0, width: 6, height: 256))
+        c.fill(CGRect(x: 0, y: o + 26, width: 256, height: 6))
+        c.setFillColor(rgb(0x7a0f18, 0.6).cgColor)
+        c.fill(CGRect(x: o + 40, y: 0, width: 10, height: 256))
+        c.fill(CGRect(x: 0, y: o + 40, width: 256, height: 10))
+    }
+}
+
 // ------------------------------------------------------------------ the puller's face
 // The rider model's face texture, made younger and Bangladeshi: the white eyebrows and
 // moustache become black, and the skin is tanned to a warm brown.
@@ -362,6 +493,19 @@ do {
                 let lum = 0.3 * red + 0.59 * green + 0.11 * blue
                 let k = lum / 0.68
                 (red, green, blue) = (tan.0 * k, tan.1 * k, tan.2 * k)
+            }
+            // a short black beard and moustache: an ellipse round the jaw and chin, cut off at
+            // the cheekbones and leaving the lips clear
+            let bx = (CGFloat(x) - 512) / 300, by = (CGFloat(y) - 520) / 175
+            let lx = (CGFloat(x) - 512) / 95, ly = (CGFloat(y) - 526) / 20
+            let beard = bx * bx + by * by
+            // the top edge rises from just under the nose to the sideburns
+            let cap = min(640, 572 + 0.26 * abs(CGFloat(x) - 512))
+            if beard < 1 && CGFloat(y) < cap && lx * lx + ly * ly > 1 {
+                let edge = min(1, (1 - beard) * 6) * min(1, (cap - CGFloat(y)) / 22)
+                let hair = 0.62 + CGFloat(Double.random(in: 0..<0.3, using: &random))
+                let k = edge * hair
+                (red, green, blue) = (red * (1 - k) + 0.05 * k, green * (1 - k) + 0.04 * k, blue * (1 - k) + 0.035 * k)
             }
             rep.setColor(NSColor(deviceRed: min(red, 1), green: min(green, 1), blue: min(blue, 1), alpha: 1), atX: x, y: y)
         }
