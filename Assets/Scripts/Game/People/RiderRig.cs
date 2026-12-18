@@ -57,7 +57,7 @@ namespace RikshaRace.Game
                 return null;
             }
 
-            rig.GrowHair(lib.riderHair);
+            rig.TieGamchha(lib.riderHair, lib.gamchha);
             Parts.Add(rickshawBody, PrimitiveType.Cylinder, steel, Crank, new Vector3(0.16f, 0.02f, 0.16f), new Vector3(0, 0, 90));
             for (var i = 0; i < 2; i++)
             {
@@ -69,8 +69,8 @@ namespace RikshaRace.Game
         }
 
         /// <summary>
-        /// Turns the model into a young Dhaka rickshaw puller: black hair, clean-shaven, sun-browned
-        /// skin, a checked lungi and a faded shirt. Parts are found by the model's material names.
+        /// Turns the model into a young Dhaka rickshaw puller: a short black beard, sun-browned skin,
+        /// a cream shirt and a checked lungi. Parts are found by the model's material names.
         /// </summary>
         private static void Dress(GameObject holder, MaterialLibrary lib)
         {
@@ -78,9 +78,11 @@ namespace RikshaRace.Game
             {
                 var name = r.sharedMaterial != null ? r.sharedMaterial.name : "";
                 Material swap = null;
-                // the old man's moustache; the teeth poke through the closed mouth. Switched off as
-                // objects, since the rickshaw re-enables every renderer when it shows itself.
-                if (name.Contains("Beard") || name.Contains("Teeth")) r.gameObject.SetActive(false);
+                // the teeth poke through the closed mouth. Switched off as an object, since the
+                // rickshaw re-enables every renderer when it shows itself.
+                if (name.Contains("Teeth")) r.gameObject.SetActive(false);
+                // the moustache, in black, over the beard painted on the face
+                else if (name.Contains("Beard")) swap = lib.riderHair;
                 else if (name.Contains("Hair")) swap = lib.riderHair;
                 else if (name.Contains("Outfit_Bottom")) swap = lib.riderLungi;
                 else if (name.Contains("Outfit_Top")) swap = lib.riderShirt;
@@ -90,8 +92,11 @@ namespace RikshaRace.Game
             }
         }
 
-        /// <summary>A short, full head of black hair over the model's bald crown.</summary>
-        private void GrowHair(Material hair)
+        /// <summary>
+        /// A red checked gamchha tied round the head over short black hair, knotted at the back
+        /// with the two ends hanging down.
+        /// </summary>
+        private void TieGamchha(Material hair, Material cloth)
         {
             Transform top = null;
             foreach (var t in head.GetComponentsInChildren<Transform>())
@@ -108,6 +113,37 @@ namespace RikshaRace.Game
                 Quaternion.LookRotation(forward, up));
             cap.transform.localScale = new Vector3(0.2f, 0.12f, 0.225f);
             cap.transform.SetParent(head, true);
+
+            // the gamchha: a wrap a little larger than the hair, sitting low on the forehead
+            var wrap = Parts.Add(body, PrimitiveType.Sphere, cloth, Vector3.zero, Vector3.one);
+            wrap.name = "Gamchha";
+            wrap.transform.SetParent(null, false);
+            var wrapRotation = Quaternion.LookRotation(forward, up);
+            wrap.transform.SetPositionAndRotation(cap.transform.position + up * 0.012f - forward * 0.004f, wrapRotation);
+            wrap.transform.localScale = new Vector3(0.212f, 0.115f, 0.235f);
+            wrap.transform.SetParent(head, true);
+            // knot and tails at the back of the head
+            var back = cap.transform.position - forward * 0.11f - up * 0.01f;
+            for (var i = 0; i < 3; i++)
+            {
+                var piece = Parts.Add(body, PrimitiveType.Cube, cloth, Vector3.zero, Vector3.one);
+                piece.name = i == 0 ? "Knot" : "Tail";
+                piece.transform.SetParent(null, false);
+                if (i == 0)
+                {
+                    piece.transform.SetPositionAndRotation(back, wrapRotation);
+                    piece.transform.localScale = new Vector3(0.06f, 0.05f, 0.04f);
+                }
+                else
+                {
+                    var tilt = Quaternion.AngleAxis(i == 1 ? 18f : -12f, forward) * Quaternion.AngleAxis(-20f, Vector3.Cross(up, forward));
+                    piece.transform.SetPositionAndRotation(back - up * 0.07f + Vector3.Cross(up, forward) * (i == 1 ? 0.02f : -0.02f) - forward * 0.015f,
+                        tilt * wrapRotation);
+                    piece.transform.localScale = new Vector3(0.05f, 0.13f, 0.012f);
+                }
+
+                piece.transform.SetParent(head, true);
+            }
         }
 
         private bool Bind(Transform rickshawBody)
