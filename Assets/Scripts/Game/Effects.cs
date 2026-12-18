@@ -2,11 +2,13 @@ using UnityEngine;
 
 namespace RikshaRace.Game
 {
-    /// <summary>Sparks on crashes and smoke from a damaged rickshaw.</summary>
+    /// <summary>Sparks on crashes, smoke from a damaged rickshaw and splashes from puddles.</summary>
     public sealed class Effects
     {
         private readonly ParticleSystem sparks;
         private readonly ParticleSystem smoke;
+        private readonly ParticleSystem droplets;
+        private readonly ParticleSystem spray;
 
         public Effects(MaterialLibrary lib, Transform parent)
         {
@@ -51,6 +53,55 @@ namespace RikshaRace.Game
             color.color = fade;
             var emission = smoke.emission;
             emission.rateOverTime = 0f;
+
+            // muddy water thrown up and out by a wheel: fast streaking droplets that fall back,
+            // and a short-lived sheet of spray
+            droplets = Create("SplashDroplets", lib.smoke, parent);
+            var dm = droplets.main;
+            dm.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.75f);
+            dm.startSpeed = new ParticleSystem.MinMaxCurve(2.5f, 6.5f);
+            dm.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.08f);
+            dm.gravityModifier = 2.2f;
+            dm.startColor = new ParticleSystem.MinMaxGradient(new Color(0.92f, 0.92f, 0.9f, 1f), new Color(0.62f, 0.58f, 0.5f, 0.95f));
+            var ds = droplets.shape;
+            ds.shapeType = ParticleSystemShapeType.Cone;
+            ds.angle = 38f;
+            ds.radius = 0.15f;
+            ds.rotation = new Vector3(-90f, 0, 0);
+            var dr = droplets.GetComponent<ParticleSystemRenderer>();
+            dr.renderMode = ParticleSystemRenderMode.Stretch;
+            dr.velocityScale = 0.06f;
+            dr.lengthScale = 1.2f;
+
+            spray = Create("SplashSpray", lib.smoke, parent);
+            var pm = spray.main;
+            pm.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
+            pm.startSpeed = new ParticleSystem.MinMaxCurve(1f, 2.6f);
+            pm.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.8f);
+            pm.gravityModifier = 0.6f;
+            pm.startColor = new ParticleSystem.MinMaxGradient(new Color(0.85f, 0.85f, 0.82f, 0.55f), new Color(0.7f, 0.68f, 0.62f, 0.4f));
+            var ps = spray.shape;
+            ps.shapeType = ParticleSystemShapeType.Hemisphere;
+            ps.radius = 0.25f;
+            var pc = spray.colorOverLifetime;
+            pc.enabled = true;
+            var sprayFade = new Gradient();
+            sprayFade.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                new[] { new GradientAlphaKey(0.9f, 0), new GradientAlphaKey(0f, 1) });
+            pc.color = sprayFade;
+            var psz = spray.sizeOverLifetime;
+            psz.enabled = true;
+            psz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 1.6f));
+        }
+
+        /// <summary>A splash of puddle water at a wheel, bigger the faster it hits.</summary>
+        public void Splash(Vector3 at, float strength)
+        {
+            droplets.transform.position = at;
+            droplets.Emit(Mathf.RoundToInt(Mathf.Lerp(50f, 140f, strength)));
+            spray.transform.position = at;
+            spray.Emit(Mathf.RoundToInt(Mathf.Lerp(8f, 20f, strength)));
         }
 
         private static ParticleSystem Create(string name, Material material, Transform parent)
@@ -90,6 +141,8 @@ namespace RikshaRace.Game
         {
             sparks.Clear();
             smoke.Clear();
+            droplets.Clear();
+            spray.Clear();
         }
     }
 }

@@ -235,12 +235,26 @@ namespace RikshaRace.Game
             return root.gameObject;
         }
 
+        /// <summary>
+        /// A broken patch of road filled with muddy rainwater: a ragged dark hole edged with
+        /// broken asphalt chunks, the water lying a little below the road surface.
+        /// </summary>
         private GameObject Pothole(Transform parent)
         {
             var root = Parts.Group("Pothole", parent).transform;
-            Parts.Add(root, PrimitiveType.Cylinder, lib.kerb, new Vector3(0, 0.005f, 0.7f), new Vector3(1.5f, 0.005f, 1.5f), default, false);
-            Parts.Add(root, PrimitiveType.Cylinder, lib.potholeMat, new Vector3(0, 0.012f, 0.7f), new Vector3(1.25f, 0.005f, 1.3f), default, false);
-            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(0.1f, 0.015f, 0.75f), new Vector3(0.7f, 0.003f, 0.6f), default, false);
+            Parts.Add(root, PrimitiveType.Cylinder, lib.potholeMat, new Vector3(0, 0.004f, 0.7f), new Vector3(1.7f, 0.004f, 1.6f), default, false);
+            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(0.05f, 0.012f, 0.72f), new Vector3(1.3f, 0.003f, 1.25f), new Vector3(0, 25f, 0), false);
+            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(-0.3f, 0.013f, 0.95f), new Vector3(0.7f, 0.003f, 0.6f), default, false);
+            // broken chunks of asphalt round the rim
+            for (var i = 0; i < 9; i++)
+            {
+                var a = i / 9f * Mathf.PI * 2f + (float)random.NextDouble() * 0.4f;
+                var r = 0.72f + (float)random.NextDouble() * 0.12f;
+                Parts.Box(root, lib.potholeMat, new Vector3(Mathf.Cos(a) * r, 0.025f, 0.7f + Mathf.Sin(a) * r * 0.95f),
+                    new Vector3(0.18f + (float)random.NextDouble() * 0.15f, 0.05f, 0.12f + (float)random.NextDouble() * 0.1f),
+                    new Vector3(0, a * Mathf.Rad2Deg, 0), false);
+            }
+
             return root.gameObject;
         }
 

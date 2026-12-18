@@ -368,7 +368,8 @@ namespace RikshaRace.EditorTools
             lib.kerb = Lit("Kerb", Hex("#9c968a"), 0.2f, slot: "concrete", tiling: new Vector2(1f, 6f));
             lib.sidewalk = Lit("Sidewalk", Color.white, 0.2f, slot: "sidewalk", tiling: new Vector2(1.5f, 10f));
             lib.potholeMat = Lit("Pothole", Hex("#2a2622"), 0.5f, slot: "asphalt", tiling: new Vector2(0.6f, 0.6f));
-            lib.water = Lit("Water", Hex("#3c4650"), 0.97f, 0.1f);
+            // muddy monsoon rainwater: brown, but glassy enough to mirror the sky
+            lib.water = Lit("Water", Hex("#3a342b"), 0.985f, 0.35f);
 
             // building walls are UV-mapped in 2.5 m tiles by BuildingKit
             lib.facades = new[]

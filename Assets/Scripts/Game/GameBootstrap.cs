@@ -203,6 +203,16 @@ namespace RikshaRace.Game
             var at = rickshaw.transform.position + new Vector3(0, 1f, Tuning.RickshawLength);
             switch (e.Type)
             {
+                case GameEventType.Hit when e.Kind == ObstacleKind.Puddle || e.Kind == ObstacleKind.Pothole:
+                    // water: a splash from each wheel as it runs through, the front one first
+                    cameraRig.AddShake(ObstacleSpec.Of(e.Kind).Damage / 80f);
+                    var strength = Mathf.Clamp01(session.World.Speed / 14f);
+                    var wheels = rickshaw.transform.position;
+                    effects.Splash(wheels + new Vector3(0, 0.15f, Tuning.RickshawLength * 0.9f), strength);
+                    effects.Splash(wheels + new Vector3(-0.6f, 0.15f, 0.45f), strength);
+                    effects.Splash(wheels + new Vector3(0.6f, 0.15f, 0.45f), strength);
+                    Vibrate();
+                    break;
                 case GameEventType.Hit:
                     cameraRig.AddShake(ObstacleSpec.Of(e.Kind).Damage / 50f);
                     effects.Sparks(at, 30);
