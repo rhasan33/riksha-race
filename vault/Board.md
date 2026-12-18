@@ -3,7 +3,7 @@ tags: [board]
 ---
 # Board
 
-Ticket ids run RR-001 upwards. Update a ticket's `status` and this board together. Implementation cards are on Trello: https://trello.com/b/mnk3OUan/riksha-race (card names start with the RR id).
+Ticket ids run RR-001 upwards. Update a ticket's `status` and this board together. Implementation cards are on Trello: https://trello.com/b/caqfp1zG/game-dev-production-pipeline (card names start with the RR id).
 
 ## In progress
 
