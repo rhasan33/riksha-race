@@ -112,6 +112,29 @@ def bonus():
     return np.concatenate(out)
 
 
+def tick():
+    """Countdown beep: one short, clear tone."""
+    t = t_axis(0.12)
+    return np.sin(2 * np.pi * 880 * t) * env(len(t), 0.002, 0.07)
+
+
+def go():
+    """Race start: a higher, longer tone that rises."""
+    t = t_axis(0.45)
+    freq = 1175 + 300 * t
+    return (np.sin(2 * np.pi * freq * t) + 0.3 * np.sin(4 * np.pi * freq * t)) * env(len(t), 0.003, 0.3)
+
+
+def finish():
+    """Finish line: a quick rising fanfare of four notes."""
+    out = []
+    for f, secs in ((523, 0.12), (659, 0.12), (784, 0.12), (1047, 0.5)):
+        t = t_axis(secs)
+        tone = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(4 * np.pi * f * t)
+        out.append(tone * env(len(t), 0.003, secs * 0.7))
+    return np.concatenate(out)
+
+
 def game_over():
     """Wreck: a descending, wobbling tone sliding into a final clunk."""
     t = t_axis(1.3)
@@ -200,6 +223,7 @@ def main():
     effects = {
         "bell": bell, "horn": horn, "crash": crash, "jump": jump,
         "steer": steer, "repair": repair, "game_over": game_over, "bonus": bonus,
+        "tick": tick, "go": go, "finish": finish,
     }
     for name, fn in effects.items():
         save(name, fn())
