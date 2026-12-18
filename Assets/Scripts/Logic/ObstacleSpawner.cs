@@ -20,6 +20,10 @@ namespace RikshaRace.Logic
             (ObstacleKind.Cow, 2),
             (ObstacleKind.Pothole, 3),
             (ObstacleKind.Puddle, 2),
+            (ObstacleKind.Goat, 2),
+            (ObstacleKind.Dog, 1),
+            (ObstacleKind.Handcart, 2),
+            (ObstacleKind.RubbishPile, 2),
         };
 
         private static readonly ObstacleKind[] Weighted =

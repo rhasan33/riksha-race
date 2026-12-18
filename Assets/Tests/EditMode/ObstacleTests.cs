@@ -72,5 +72,39 @@ namespace RikshaRace.Tests
             Assert.IsFalse(ObstacleSpec.Of(ObstacleKind.Rickshaw).Jumpable);
             Assert.IsFalse(ObstacleSpec.Of(ObstacleKind.Pothole).IsVehicle);
         }
+
+        [TestCase(ObstacleKind.Goat, 12f, 1.2f, 0f, true)]
+        [TestCase(ObstacleKind.Dog, 6f, 1f, 0f, true)]
+        [TestCase(ObstacleKind.Handcart, 20f, 2.4f, 1.5f, false)]
+        [TestCase(ObstacleKind.RubbishPile, 10f, 1.6f, 0f, true)]
+        public void StreetObstaclesHaveTheirOwnSizeSpeedAndDamage(ObstacleKind kind, float damage, float length, float ownSpeed, bool jumpable)
+        {
+            var spec = ObstacleSpec.Of(kind);
+            Assert.AreEqual(damage, spec.Damage);
+            Assert.AreEqual(length, spec.Length);
+            Assert.AreEqual(ownSpeed, spec.OwnSpeed);
+            Assert.AreEqual(jumpable, spec.Jumpable);
+            Assert.IsFalse(spec.IsPickup);
+            CollectionAssert.Contains(ObstacleSpec.Hazards, kind);
+        }
+
+        [Test]
+        public void OnlyTheHandcartAmongTheNewStreetObstaclesIsAVehicle()
+        {
+            Assert.IsTrue(ObstacleSpec.Of(ObstacleKind.Handcart).IsVehicle);
+            Assert.IsFalse(ObstacleSpec.Of(ObstacleKind.Goat).IsVehicle);
+            Assert.IsFalse(ObstacleSpec.Of(ObstacleKind.Dog).IsVehicle);
+            Assert.IsFalse(ObstacleSpec.Of(ObstacleKind.RubbishPile).IsVehicle);
+        }
+
+        [Test]
+        public void AJumpedGoatDoesNoDamageButAHandcartDoes()
+        {
+            var rickshaw = new Rickshaw();
+            rickshaw.Jump();
+            rickshaw.Update(0.1f);
+            Assert.IsFalse(new Obstacle(ObstacleKind.Goat, 1, 0f).CollidesWith(rickshaw));
+            Assert.IsTrue(new Obstacle(ObstacleKind.Handcart, 1, 0f).CollidesWith(rickshaw));
+        }
     }
 }

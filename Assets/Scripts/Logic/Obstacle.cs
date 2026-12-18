@@ -12,6 +12,10 @@ namespace RikshaRace.Logic
         Pothole,
         Puddle,
         RepairKit,
+        Goat,
+        Dog,
+        Handcart,
+        RubbishPile,
     }
 
     /// <summary>
@@ -30,6 +34,10 @@ namespace RikshaRace.Logic
             { ObstacleKind.Pothole, new ObstacleSpec(damage: 15f, length: 1.4f, ownSpeed: 0f, jumpable: true) },
             { ObstacleKind.Puddle, new ObstacleSpec(damage: 8f, length: 2.2f, ownSpeed: 0f, jumpable: true) },
             { ObstacleKind.RepairKit, new ObstacleSpec(damage: 0f, length: 1f, ownSpeed: 0f, jumpable: false, isPickup: true) },
+            { ObstacleKind.Goat, new ObstacleSpec(damage: 12f, length: 1.2f, ownSpeed: 0f, jumpable: true) },
+            { ObstacleKind.Dog, new ObstacleSpec(damage: 6f, length: 1f, ownSpeed: 0f, jumpable: true) },
+            { ObstacleKind.Handcart, new ObstacleSpec(damage: 20f, length: 2.4f, ownSpeed: 1.5f, jumpable: false) },
+            { ObstacleKind.RubbishPile, new ObstacleSpec(damage: 10f, length: 1.6f, ownSpeed: 0f, jumpable: true) },
         };
 
         private ObstacleSpec(float damage, float length, float ownSpeed, bool jumpable, bool isPickup = false)
