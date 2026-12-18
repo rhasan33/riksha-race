@@ -114,7 +114,7 @@ namespace RikshaRace.Game
         {
             p.state = State.Walk;
             p.side = random.NextDouble() < 0.5 ? -1f : 1f;
-            p.x = p.side * (Street.RoadHalfWidth + Rand(0.7f, Street.FootpathWidth - 0.6f));
+            p.x = p.side * (Street.FootpathInner(p.side) + Rand(0.6f, Street.FootpathWidth - 0.6f));
             p.z = riderZ + ahead;
             p.direction = random.NextDouble() < 0.5 ? -1f : 1f;
             p.speed = p.animator.WalkSpeed * Rand(0.85f, 1.1f);
@@ -159,12 +159,12 @@ namespace RikshaRace.Game
             {
                 p.nextCrossCheck = Rand(3f, 8f);
                 // only start across if they will be over before the rickshaw arrives
-                var crossTime = (Street.RoadHalfWidth * 2f + 2f) / (p.speed * 1.25f);
+                var crossTime = (Street.FootpathInner(-1f) + Street.FootpathInner(1f) + 2f) / (p.speed * 1.25f);
                 var arrival = (p.z - riderZ) / Mathf.Max(riderSpeed, 1f);
                 if (random.NextDouble() < 0.35 && arrival > crossTime * 1.3f + 1.5f)
                 {
                     p.state = State.Cross;
-                    p.crossToX = -p.side * (Street.RoadHalfWidth + Rand(0.7f, 1.6f));
+                    p.crossToX = -p.side * (Street.FootpathInner(-p.side) + Rand(0.5f, 1.4f));
                 }
             }
 
@@ -198,7 +198,7 @@ namespace RikshaRace.Game
             }
 
             p.side = spot.x;
-            p.x = p.side * (Street.BuildingLine - Rand(0.55f, 1.0f));
+            p.x = p.side * (Street.BuildingLineFor(p.side) - Rand(0.55f, 1.0f));
             p.z = spot.y + Rand(-1.6f, 1.6f);
             p.animator.Idle(random.Next(8));
             // face the counter, turned a little as if looking over the goods

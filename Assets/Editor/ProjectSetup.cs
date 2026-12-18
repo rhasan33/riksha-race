@@ -58,7 +58,7 @@ namespace RikshaRace.EditorTools
                     changed = true;
                 }
 
-                if (file == "flametree" && !importer.alphaIsTransparency)
+                if ((file == "flametree" || file == "leaves" || file == "hedge") && !importer.alphaIsTransparency)
                 {
                     importer.alphaIsTransparency = true;
                     changed = true;
@@ -401,6 +401,26 @@ namespace RikshaRace.EditorTools
             lib.awning = Drawn("Awning", "awning", 0.15f, 0f);
             lib.cloth = Drawn("Laundry", "cloth", 0.1f, 0f);
             lib.clothShop = Drawn("ClothShop", "cloth", 0.1f, 0.12f);
+            lib.kerbStriped = Drawn("KerbStriped", "kerb_stripes", 0.25f, 0f);
+            // one yellow and one black block every 1.6 m along a 24 m kerb
+            lib.kerbStriped.SetTextureScale("_BaseMap", new Vector2(15f, 1f));
+            lib.soil = Lit("Soil", Hex("#5a4632"), 0.05f, slot: "concrete", tiling: new Vector2(1f, 8f));
+            lib.hedge = Drawn("Hedge", "hedge", 0.15f, 0f);
+            Cutout(lib.hedge);
+            lib.leaves = Drawn("Leaves", "leaves", 0.15f, 0f);
+            Cutout(lib.leaves);
+            lib.wood = Lit("Wood", Hex("#8a6440"), 0.15f, slot: "bark", tiling: Vector2.one);
+            lib.fruitOranges = Drawn("FruitOranges", "fruit", 0.35f, 0f);
+            lib.fruitOranges.SetTextureScale("_BaseMap", new Vector2(0.5f, 1f));
+            lib.fruitBananas = Drawn("FruitBananas", "fruit", 0.3f, 0f);
+            lib.fruitBananas.SetTextureScale("_BaseMap", new Vector2(0.5f, 1f));
+            lib.fruitBananas.SetTextureOffset("_BaseMap", new Vector2(0.5f, 0f));
+            lib.crateBlue = Drawn("CrateBlue", "crate_blue", 0.4f, 0f);
+            lib.crateRed = Drawn("CrateRed", "crate_red", 0.4f, 0f);
+            lib.umbrellaBlue = Lit("UmbrellaBlue", Hex("#2f6fd6"), 0.3f);
+            lib.umbrellaBlue.SetFloat("_Cull", 0f);
+            lib.umbrellaRed = Lit("UmbrellaRed", Hex("#d63a2f"), 0.3f);
+            lib.umbrellaRed.SetFloat("_Cull", 0f);
             lib.riderLungi = Drawn("RiderLungi", "lungi", 0.08f, 0f);
             lib.riderFace = Drawn("RiderFace", "rider_face", 0.35f, 0f);
             lib.riderSkin = Lit("RiderSkin", Hex("#9a6a4c"), 0.35f);

@@ -4,8 +4,11 @@ using UnityEngine;
 namespace RikshaRace.Game
 {
     /// <summary>
-    /// The endless street: road, kerbs, footpaths and a row of Dhaka-style buildings on each
-    /// side, built as a ring of segments that leapfrog ahead of the camera.
+    /// The endless street, laid out like Shahid Baki Road in Khilgaon: the rickshaw's carriageway
+    /// on the left, a planted median with painted kerbs on its right, the oncoming carriageway
+    /// beyond, then footpaths, shophouses and tall residential towers on both sides. Built as a
+    /// ring of segments that leapfrog ahead of the camera. Like most Dhaka roads it has no lane
+    /// lines.
     /// </summary>
     public sealed class Street
     {
@@ -30,8 +33,16 @@ namespace RikshaRace.Game
             Kind.Lake, Kind.Lake, Kind.City, Kind.Flyover, Kind.City, Kind.City,
         };
         public const float RoadHalfWidth = LaneWidth * 1.5f + 0.6f;
-        public const float FootpathWidth = 3.2f;
-        public const float BuildingLine = RoadHalfWidth + FootpathWidth;
+        public const float FootpathWidth = 3.6f;
+        public const float MedianWidth = 2.4f;
+        public const float FarRoadWidth = 6.6f;
+
+        /// <summary>Distance from the road's centre to the inner edge of the footpath on a side.</summary>
+        public static float FootpathInner(float side) =>
+            side < 0 ? RoadHalfWidth + 0.2f : RoadHalfWidth + MedianWidth + FarRoadWidth + 0.2f;
+
+        /// <summary>Distance from the road's centre to the shop fronts on a side.</summary>
+        public static float BuildingLineFor(float side) => FootpathInner(side) + FootpathWidth;
 
         private readonly MaterialLibrary lib;
         private readonly ModelLibrary real;
@@ -39,6 +50,7 @@ namespace RikshaRace.Game
         private readonly System.Random random = new System.Random(2024);
         private readonly List<Transform> segments = new List<Transform>();
         private readonly BuildingKit buildings;
+        private readonly StreetKit kit;
         private readonly List<float> shopScratch = new List<float>();
         private readonly List<(Transform segment, float side, float z)> shops = new List<(Transform, float, float)>();
 
@@ -48,6 +60,7 @@ namespace RikshaRace.Game
             this.real = real;
             root = Parts.Group("Street", parent).transform;
             buildings = new BuildingKit(lib, random);
+            kit = new StreetKit(lib, random);
             for (var i = 0; i < SegmentCount; i++)
             {
                 var seg = BuildSegment(i);
@@ -93,24 +106,21 @@ namespace RikshaRace.Game
             var seg = Parts.Group($"Segment{index}", root).transform;
             const float mid = SegmentLength / 2f;
 
-            // asphalt (a quad lying flat) and lane markings
+            // the rickshaw's carriageway, then the median and the oncoming carriageway on its right
             Parts.Add(seg, PrimitiveType.Quad, lib.asphalt, new Vector3(0, 0, mid),
                 new Vector3(RoadHalfWidth * 2, SegmentLength, 1), new Vector3(90, 0, 0), false);
-            for (var lane = 1; lane < 3; lane++)
-            {
-                var x = (lane - 1.5f) * LaneWidth;
-                for (var z = 1f; z < SegmentLength; z += 6f)
-                    Parts.Box(seg, lib.laneMarking, new Vector3(x, 0.005f, z + 1.5f), new Vector3(0.14f, 0.01f, 3f), default, false);
-            }
+            kit.Median(seg, RoadHalfWidth, RoadHalfWidth + MedianWidth, SegmentLength);
+            Parts.Add(seg, PrimitiveType.Quad, lib.asphalt, new Vector3(RoadHalfWidth + MedianWidth + FarRoadWidth / 2, 0, mid),
+                new Vector3(FarRoadWidth, SegmentLength, 1), new Vector3(90, 0, 0), false);
 
             RoadWear(seg, index);
             var kind = Pattern[index % Pattern.Length];
 
             foreach (var side in new[] { -1f, 1f })
             {
-                Parts.Box(seg, lib.laneMarking, new Vector3(side * (RoadHalfWidth - 0.35f), 0.005f, mid), new Vector3(0.12f, 0.01f, SegmentLength), default, false);
-                Parts.Box(seg, lib.kerb, new Vector3(side * (RoadHalfWidth + 0.1f), 0.1f, mid), new Vector3(0.25f, 0.2f, SegmentLength));
-                Parts.Add(seg, PrimitiveType.Quad, lib.sidewalk, new Vector3(side * (RoadHalfWidth + FootpathWidth / 2), 0.2f, mid),
+                var inner = FootpathInner(side);
+                kit.Kerb(seg, side * (inner - 0.08f), SegmentLength);
+                Parts.Add(seg, PrimitiveType.Quad, lib.sidewalk, new Vector3(side * (inner + FootpathWidth / 2), 0.2f, mid),
                     new Vector3(FootpathWidth, SegmentLength, 1), new Vector3(90, 0, 0), false);
                 if (kind == Kind.Lake && side > 0)
                 {
@@ -119,9 +129,13 @@ namespace RikshaRace.Game
                 }
 
                 shopScratch.Clear();
-                buildings.Build(seg, side, BuildingLine, SegmentLength, shopScratch);
+                buildings.Build(seg, side, BuildingLineFor(side), SegmentLength, shopScratch);
                 foreach (var z in shopScratch) shops.Add((seg, side, z));
+                // tall residential towers behind the shophouses
+                buildings.Towers(seg, side, BuildingLineFor(side) + 16f, SegmentLength);
                 StreetFurniture(seg, side);
+                if (random.NextDouble() < 0.55)
+                    kit.FruitStall(seg, side * (inner + 1.0f), Rand(3f, SegmentLength - 3f), side);
             }
 
             if (kind == Kind.Flyover) Flyover(seg);
@@ -155,7 +169,7 @@ namespace RikshaRace.Game
                     new Vector3(0.75f, 0.004f, 0.75f), default, false);
 
             // zebra crossing every few blocks
-            if (index % 4 == 1)
+            if (index % 6 == 1)
                 for (var x = -RoadHalfWidth + 0.8f; x < RoadHalfWidth - 0.6f; x += 0.9f)
                     Parts.Box(seg, lib.laneMarking, new Vector3(x + 0.25f, 0.006f, 4f), new Vector3(0.5f, 0.01f, 3f), default, false);
         }
@@ -163,7 +177,7 @@ namespace RikshaRace.Game
         /// <summary>A lake with a railing and flowering trees on the right, city across the water.</summary>
         private void Lakeside(Transform seg)
         {
-            const float edge = RoadHalfWidth + FootpathWidth;
+            var edge = FootpathInner(1) + FootpathWidth;
             const float mid = SegmentLength / 2f;
             Parts.Add(seg, PrimitiveType.Quad, lib.lakeWater, new Vector3(edge + 40f, -0.6f, mid),
                 new Vector3(80f, SegmentLength, 1), new Vector3(90, 0, 0), false);
@@ -250,7 +264,7 @@ namespace RikshaRace.Game
 
         private void StreetFurniture(Transform seg, float side)
         {
-            var x = side * (RoadHalfWidth + 0.6f);
+            var x = side * (FootpathInner(side) + 0.5f);
             // electricity pole with a tangle of wires running along the street
             Parts.Add(seg, PrimitiveType.Cylinder, lib.pole, new Vector3(x, 4.5f, 4f), new Vector3(0.22f, 4.5f, 0.22f));
             Parts.Box(seg, lib.pole, new Vector3(x, 8.4f, 4f), new Vector3(1.6f, 0.12f, 0.12f));
@@ -272,24 +286,20 @@ namespace RikshaRace.Game
                 }
             }
 
-            // trees on some footpaths
-            if (random.NextDouble() < 0.6)
+            // leafy street trees, and the odd coconut palm
+            for (var tz = Rand(2f, 8f); tz < SegmentLength; tz += Rand(9f, 14f))
             {
-                var tz = Rand(9f, 20f);
-                var tx = side * (RoadHalfWidth + FootpathWidth * 0.55f);
-                var treeEntry = real != null && real.trees.Length > 0 ? real.trees[random.Next(real.trees.Length)] : null;
-                if (treeEntry != null && treeEntry.IsSet)
+                var tx = side * (FootpathInner(side) + FootpathWidth * 0.45f);
+                var palm = real != null && real.trees.Length > 0 && random.NextDouble() < 0.2 ? real.trees[random.Next(real.trees.Length)] : null;
+                if (palm != null && palm.IsSet)
                 {
-                    var tree = ModelFitting.Instantiate(treeEntry, seg, Rand(6f, 8f), "Tree", fitHeight: true);
+                    var tree = ModelFitting.Instantiate(palm, seg, Rand(6f, 8f), "Tree", fitHeight: true);
                     tree.transform.localPosition = new Vector3(tx, 0.2f, tz);
                     tree.transform.localRotation = Quaternion.Euler(0, Rand(0f, 360f), 0);
-                    return;
+                    continue;
                 }
 
-                Parts.Add(seg, PrimitiveType.Cylinder, lib.bark, new Vector3(tx, 1.6f, tz), new Vector3(0.35f, 1.6f, 0.35f));
-                for (var c = 0; c < 4; c++)
-                    Parts.Add(seg, PrimitiveType.Sphere, lib.foliage,
-                        new Vector3(tx + Rand(-1f, 1f), 4f + Rand(0f, 1.2f), tz + Rand(-1f, 1f)), Vector3.one * Rand(2.2f, 3.4f));
+                kit.LeafyTree(seg, new Vector3(tx, 0.2f, tz), Rand(7f, 10f));
             }
         }
     }

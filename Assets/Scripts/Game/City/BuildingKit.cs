@@ -75,6 +75,27 @@ namespace RikshaRace.Game
             mesh.Build(segment, side < 0 ? "BuildingsLeft" : "BuildingsRight");
         }
 
+        /// <summary>
+        /// Tall residential towers (10 to 16 floors) set back behind the shophouses, as on
+        /// Khilgaon's main roads. Not every stretch has one.
+        /// </summary>
+        public void Towers(Transform segment, float streetSide, float buildingLine, float length)
+        {
+            if (!Chance(0.6)) return;
+            side = streetSide;
+            line = buildingLine;
+            mesh = new MeshBuilder();
+            var width = Rand(13f, 19f);
+            var z0 = Rand(0f, Mathf.Max(0f, length - width));
+            var floors = random.Next(10, 17);
+            var height = GroundFloor + (floors - 1) * Floor;
+            var facade = Parts.Pick(lib.facades, random, lib.white);
+            Block(facade, 0f, Rand(14f, 18f), 0f, height, z0, z0 + width, 2.5f);
+            UpperFloors(z0, z0 + width, floors, facade, lib.roof);
+            Roof(z0, z0 + width, 16f, height, facade);
+            mesh.Build(segment, side < 0 ? "TowersLeft" : "TowersRight");
+        }
+
         private void Building(float z0, float z1, List<float> shops)
         {
             var floors = random.Next(4, 9);
