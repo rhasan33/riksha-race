@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 2056033196}
+  m_Sun: {fileID: 1217489269}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &49213296
+--- !u!1 &721937837
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 49213298}
-  - component: {fileID: 49213297}
+  - component: {fileID: 721937839}
+  - component: {fileID: 721937838}
   m_Layer: 0
   m_Name: Post Processing
   m_TagString: Untagged
@@ -136,13 +136,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &49213297
+--- !u!114 &721937838
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49213296}
+  m_GameObject: {fileID: 721937837}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
@@ -156,13 +156,13 @@ MonoBehaviour:
   m_SceneObjectReference:
     m_OverrideState: 0
     m_Value: {fileID: 0}
---- !u!4 &49213298
+--- !u!4 &721937839
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 49213296}
+  m_GameObject: {fileID: 721937837}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -171,7 +171,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1752161626
+--- !u!1 &758632224
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -179,65 +179,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1752161628}
-  - component: {fileID: 1752161627}
-  m_Layer: 0
-  m_Name: Game
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1752161627
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1752161626}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39029d4fcbc8f4a878cb7e1a474f23bf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: RikshaRace.Game::RikshaRace.Game.GameBootstrap
-  materials: {fileID: 11400000, guid: 76acc3c034195459396e1b9970990afc, type: 2}
-  realModels: {fileID: 11400000, guid: 41d117af12ba54f3a85c1d0cec90067d, type: 2}
-  soundEffects:
-  - {fileID: 8300000, guid: 44acc85bd20e24dffa88746dc8b5d4b8, type: 3}
-  - {fileID: 8300000, guid: a0583b2a30c4c413ebc7512205c8acc7, type: 3}
-  - {fileID: 8300000, guid: 2edf95d9c88a5420eb18f7f52649ddc0, type: 3}
-  - {fileID: 8300000, guid: 5bfb193ace6774b61b78548cb49d3cb2, type: 3}
-  - {fileID: 8300000, guid: e03c1c50cc58144c5b07106e8872af1a, type: 3}
-  - {fileID: 8300000, guid: 317523982bef74cf4941f732771c05de, type: 3}
-  - {fileID: 8300000, guid: 141896a55b6e4f1cb228aa86db663bd7, type: 3}
-  music: {fileID: 8300000, guid: ce45955fed9334817b8009fe8afdd386, type: 3}
---- !u!4 &1752161628
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1752161626}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1824409317
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1824409321}
-  - component: {fileID: 1824409320}
-  - component: {fileID: 1824409319}
-  - component: {fileID: 1824409318}
+  - component: {fileID: 758632228}
+  - component: {fileID: 758632227}
+  - component: {fileID: 758632226}
+  - component: {fileID: 758632225}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -245,13 +190,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1824409318
+--- !u!114 &758632225
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1824409317}
+  m_GameObject: {fileID: 758632224}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
@@ -289,21 +234,21 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!81 &1824409319
+--- !u!81 &758632226
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1824409317}
+  m_GameObject: {fileID: 758632224}
   m_Enabled: 1
---- !u!20 &1824409320
+--- !u!20 &758632227
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1824409317}
+  m_GameObject: {fileID: 758632224}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
@@ -348,13 +293,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &1824409321
+--- !u!4 &758632228
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1824409317}
+  m_GameObject: {fileID: 758632224}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -363,7 +308,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2056033195
+--- !u!1 &905560870
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -371,8 +316,63 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2056033197}
-  - component: {fileID: 2056033196}
+  - component: {fileID: 905560872}
+  - component: {fileID: 905560871}
+  m_Layer: 0
+  m_Name: Game
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &905560871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 905560870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39029d4fcbc8f4a878cb7e1a474f23bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: RikshaRace.Game::RikshaRace.Game.GameBootstrap
+  materials: {fileID: 11400000, guid: 76acc3c034195459396e1b9970990afc, type: 2}
+  realModels: {fileID: 11400000, guid: 41d117af12ba54f3a85c1d0cec90067d, type: 2}
+  soundEffects:
+  - {fileID: 8300000, guid: 44acc85bd20e24dffa88746dc8b5d4b8, type: 3}
+  - {fileID: 8300000, guid: a0583b2a30c4c413ebc7512205c8acc7, type: 3}
+  - {fileID: 8300000, guid: 2edf95d9c88a5420eb18f7f52649ddc0, type: 3}
+  - {fileID: 8300000, guid: 5bfb193ace6774b61b78548cb49d3cb2, type: 3}
+  - {fileID: 8300000, guid: e03c1c50cc58144c5b07106e8872af1a, type: 3}
+  - {fileID: 8300000, guid: 317523982bef74cf4941f732771c05de, type: 3}
+  - {fileID: 8300000, guid: 141896a55b6e4f1cb228aa86db663bd7, type: 3}
+  music: {fileID: 8300000, guid: ce45955fed9334817b8009fe8afdd386, type: 3}
+--- !u!4 &905560872
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 905560870}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1217489268
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1217489270}
+  - component: {fileID: 1217489269}
   m_Layer: 0
   m_Name: Sun
   m_TagString: Untagged
@@ -380,13 +380,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &2056033196
+--- !u!108 &1217489269
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2056033195}
+  m_GameObject: {fileID: 1217489268}
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
@@ -445,13 +445,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &2056033197
+--- !u!4 &1217489270
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2056033195}
+  m_GameObject: {fileID: 1217489268}
   serializedVersion: 2
   m_LocalRotation: {x: 0.33228013, y: 0.4281259, z: -0.17297408, w: 0.82242215}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -464,7 +464,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1824409321}
-  - {fileID: 2056033197}
-  - {fileID: 49213298}
-  - {fileID: 1752161628}
+  - {fileID: 758632228}
+  - {fileID: 1217489270}
+  - {fileID: 721937839}
+  - {fileID: 905560872}
