@@ -19,6 +19,17 @@ namespace RikshaRace.Tests
         }
     }
 
+    internal sealed class MemoryStageStore : IStageStore
+    {
+        public int Unlocked = 1;
+        public readonly Dictionary<int, int> Stars = new Dictionary<int, int>();
+
+        public int LoadUnlocked() => Unlocked;
+        public void SaveUnlocked(int count) => Unlocked = count;
+        public int LoadStars(int stageIndex) => Stars.TryGetValue(stageIndex, out var s) ? s : 0;
+        public void SaveStars(int stageIndex, int stars) => Stars[stageIndex] = stars;
+    }
+
     internal static class WorldExtensions
     {
         /// <summary>Runs the world at 60 fps for up to <paramref name="seconds"/>, collecting events.</summary>
