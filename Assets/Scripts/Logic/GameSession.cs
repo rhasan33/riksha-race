@@ -21,6 +21,9 @@ namespace RikshaRace.Logic
         Repair,
         GameOver,
         Bonus,
+        Tick,
+        Go,
+        Finish,
     }
 
     /// <summary>
