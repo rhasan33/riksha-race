@@ -69,6 +69,7 @@ namespace RikshaRace.Game
             if (real != null && real.rickshaw.IsSet)
             {
                 var fitted = ModelFitting.Instantiate(real.rickshaw, body, Tuning.RickshawLength, "Model");
+                RickshawPaint.Apply(fitted.transform, body, lib);
                 SpinnableWheels(fitted.transform, body, model);
                 model.rider = RiderRig.Seat(real.rider, body, 1.72f, lib);
                 model.shadow = Parts.Add(root.transform, PrimitiveType.Quad, lib.shadowBlob,

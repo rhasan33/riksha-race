@@ -405,7 +405,13 @@ namespace RikshaRace.EditorTools
             lib.riderFace = Drawn("RiderFace", "rider_face", 0.35f, 0f);
             lib.riderSkin = Lit("RiderSkin", Hex("#9a6a4c"), 0.35f);
             lib.riderHair = Lit("RiderHair", Hex("#121010"), 0.45f);
-            lib.riderShirt = Lit("RiderShirt", Hex("#6f97b8"), 0.1f);
+            lib.riderShirt = Lit("RiderShirt", Hex("#e3d6b8"), 0.1f);
+            lib.gamchha = Drawn("Gamchha", "gamchha", 0.08f, 0f);
+            // hand-painted rickshaw: glossy enamel and vinyl
+            lib.rickshawHood = Drawn("RickshawHood", "rickshaw_hood", 0.55f, 0f);
+            lib.rickshawBody = Drawn("RickshawBody", "rickshaw_body", 0.6f, 0f);
+            lib.rickshawSeat = Lit("RickshawSeat", Hex("#c4161c"), 0.6f);
+            lib.rickshawFrame = Lit("RickshawFrame", Hex("#141414"), 0.55f, 0.6f);
             lib.shopInterior = Lit("ShopInterior", Hex("#e6d9c0"), 0.2f, slot: "plaster", tiling: Vector2.one);
             Glow(lib.shopInterior, Hex("#4a3d2a"));
             lib.tubeLight = Lit("TubeLight", Color.white, 0.5f);

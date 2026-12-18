@@ -43,6 +43,12 @@ namespace RikshaRace.Game
         public Material riderSkin;
         public Material riderHair;
         public Material riderShirt;
+        public Material gamchha;
+        // the hand-painted rickshaw
+        public Material rickshawHood;
+        public Material rickshawBody;
+        public Material rickshawSeat;
+        public Material rickshawFrame;
         public Material clothShop;
         public Material grille;
         public Material rust;
