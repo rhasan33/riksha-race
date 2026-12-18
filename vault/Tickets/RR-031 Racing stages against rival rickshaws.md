@@ -18,6 +18,7 @@ Turn the endless run into a race with several stages. Each stage is a set course
 - `36cb4f7` stages
 - `a2b0ca4` race, rivals, positions, stars
 - `f7fc4e7` stage progress
+- `26bc888` race session (stage menu, countdown, pause, results, unlocking); sounds tick, go, finish
 
 ## Interface for the street and rival art (Assets/Scripts/Logic)
 - `Stages.All`: `StageDef` with `Name`, `Theme` (`RoadTheme.Khilgaon/Lakeside/ShopStreet`), `Length` (m), `RivalCount`, `RivalPace`.
@@ -26,6 +27,10 @@ Turn the endless run into a race with several stages. Each stage is a set course
 - Rivals: `race.Rivals` each with `Index`, `Lane`, `Distance` (same road coordinate as `World.Distance`), `Finished`. Draw each rival at its `Distance` with lane smoothing like the player; the finish line is at `Stage.Length`.
 - `StageProgress(IStageStore)` keeps unlocked stages and best stars. Next up on the code side: GameSession and HUD wiring, and a PlayerPrefs store.
 
+## Session for the game and HUD
+`RaceSession(StageProgress, Func<StageDef, Race>)` replaces `GameSession` for the racing game. `Flow` is StageSelect, Countdown, Racing, Paused or Results. Call `SelectStage`, `Start`, `Pause`/`TogglePause`, `Input(action)` and `Update(dt)`, which returns a `RaceFrame` with `RaceEvents`, `WorldEvents` and `Sounds`. After a race: `Won`, `Race.Stars`, `Race.FinishPosition`, `UnlockedNextStage`, `HasNextStage`, `NextStage()`, `BackToMenu()`. Sounds `Tick`, `Go`, `Finish` are the last three in the `Sfx` list (ProjectSetup loads tick.wav, go.wav, finish.wav).
+Still to do: GameBootstrap and Hud switch from `GameSession` to `RaceSession` (position badge, countdown, finish line, stage menu, results with stars), and a PlayerPrefs stage store.
+
 ## Related
 - [[RR-025 Several road types in one run]]
 - [[RR-026 HUD and controls from the reference]]
@@ -33,3 +38,4 @@ Turn the endless run into a race with several stages. Each stage is a set course
 ## Log
 - 2026-12-19: ticket created from the owner's message.
 - 2026-12-19: Logic for stages, the race and progress is done and tested (pending a Mac run). Session and HUD wiring next.
+- 2026-12-19: RaceSession and sounds written and tested; waiting for a Mac compile and test run.
