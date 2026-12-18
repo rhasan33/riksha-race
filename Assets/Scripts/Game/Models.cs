@@ -21,7 +21,15 @@ namespace RikshaRace.Game
 
         public GameObject Build(ObstacleKind kind, Transform parent)
         {
-            if (kind == ObstacleKind.Cow && real != null && real.cow.IsSet) return LiveCow(parent);
+            switch (kind)
+            {
+                case ObstacleKind.Cow when real != null && real.cow.IsSet: return LiveAnimal(real.cow, 2.3f, "Cow", parent);
+                case ObstacleKind.Goat when real != null && real.goat.IsSet: return LiveAnimal(real.goat, 1.2f, "Goat", parent);
+                case ObstacleKind.Dog when real != null && real.dog.IsSet: return LiveAnimal(real.dog, 1.0f, "Dog", parent);
+                case ObstacleKind.Handcart: return Handcart(parent);
+                case ObstacleKind.RubbishPile: return RubbishPile(parent);
+            }
+
             var entry = RealModel(kind);
             if (entry != null && entry.IsSet)
                 return ModelFitting.Instantiate(entry, parent, ObstacleSpec.Of(kind).Length, kind.ToString());
@@ -51,14 +59,106 @@ namespace RikshaRace.Game
             }
         }
 
-        /// <summary>A cow standing in the road, ambling about on the spot as cows do.</summary>
-        private GameObject LiveCow(Transform parent)
+        /// <summary>An animal standing in the road, ambling about on the spot as they do.</summary>
+        private GameObject LiveAnimal(ModelEntry entry, float length, string name, Transform parent)
         {
-            var root = Parts.Group("Cow", parent);
-            var animal = Animal.Spawn(real.cow, root.transform, 2.3f, "Animal", random);
-            if (animal != null) root.AddComponent<AmblingAnimal>().animal = animal;
+            var root = Parts.Group(name, parent);
+            var animal = Animal.Spawn(entry, root.transform, length, "Animal", random);
+            if (animal == null) return root;
+            var amble = root.AddComponent<AmblingAnimal>();
+            amble.animal = animal;
+            amble.centreZ = length / 2f;
+            amble.sway = length * 0.15f;
             return root;
         }
+
+        /// <summary>
+        /// A thela gari: a flat wooden handcart on two bicycle wheels, heaped with sacks, hauled
+        /// along by a man at the front.
+        /// </summary>
+        private GameObject Handcart(Transform parent)
+        {
+            var root = Parts.Group("Handcart", parent).transform;
+            Parts.Box(root, lib.wood, new Vector3(0, 0.62f, 0.85f), new Vector3(1.15f, 0.07f, 1.7f));
+            foreach (var x in new[] { -0.58f, 0.58f })
+            {
+                Parts.Box(root, lib.wood, new Vector3(x, 0.72f, 0.85f), new Vector3(0.05f, 0.14f, 1.7f));
+                // the shafts run on past the bed as handles
+                Parts.Box(root, lib.wood, new Vector3(x * 0.8f, 0.6f, 1.95f), new Vector3(0.05f, 0.05f, 0.6f));
+                Parts.Add(root, PrimitiveType.Cylinder, lib.rubber, new Vector3(x + Mathf.Sign(x) * 0.05f, 0.33f, 0.8f),
+                    new Vector3(0.66f, 0.025f, 0.66f), new Vector3(0, 0, 90));
+                Parts.Add(root, PrimitiveType.Cylinder, lib.chrome, new Vector3(x + Mathf.Sign(x) * 0.06f, 0.33f, 0.8f),
+                    new Vector3(0.1f, 0.03f, 0.1f), new Vector3(0, 0, 90), false);
+            }
+
+            Parts.Add(root, PrimitiveType.Cylinder, lib.rickshawFrame, new Vector3(0, 0.33f, 0.8f), new Vector3(0.04f, 0.6f, 0.04f), new Vector3(0, 0, 90));
+            // a load of jute sacks and a crate or two
+            var sack = new[] { new Vector3(-0.27f, 0.8f, 0.45f), new Vector3(0.27f, 0.8f, 0.5f), new Vector3(-0.25f, 0.8f, 1.15f),
+                new Vector3(0.28f, 0.8f, 1.2f), new Vector3(0f, 1.08f, 0.8f) };
+            foreach (var at in sack)
+                Parts.Add(root, PrimitiveType.Sphere, lib.jute, at,
+                    new Vector3(0.52f, 0.28f, 0.72f), new Vector3(0, (float)random.NextDouble() * 40f - 20f, 0));
+            Parts.Box(root, random.NextDouble() < 0.5 ? lib.crateBlue : lib.crateRed, new Vector3(0.2f, 1.18f, 1.35f), new Vector3(0.45f, 0.32f, 0.38f));
+
+            if (real != null && real.pedestrians.Length > 0)
+            {
+                var start = random.Next(real.pedestrians.Length);
+                for (var i = 0; i < real.pedestrians.Length; i++)
+                {
+                    var entry = real.pedestrians[(start + i) % real.pedestrians.Length];
+                    if (entry.WalkClip < 0) continue;
+                    var man = ModelFitting.Instantiate(entry, root, 1.66f, "Puller", fitHeight: true);
+                    man.transform.localPosition = new Vector3(0, 0, 2.05f);
+                    PersonAnimator.Attach(man, entry, random)?.Walk(ObstacleSpec.Of(ObstacleKind.Handcart).OwnSpeed);
+                    break;
+                }
+            }
+
+            return root.gameObject;
+        }
+
+        /// <summary>
+        /// A heap of the city's rubbish dumped in the road: a low, lumpy mound of knotted black and
+        /// blue polythene bags and jute sacks, a broken box, and litter spread round its foot.
+        /// </summary>
+        private GameObject RubbishPile(Transform parent)
+        {
+            var root = Parts.Group("RubbishPile", parent).transform;
+            // the wet stain the pile sits in, ragged rather than round
+            for (var i = 0; i < 4; i++)
+                Parts.Add(root, PrimitiveType.Cylinder, lib.potholeMat, new Vector3(Rand(-0.35f, 0.35f), 0.006f + i * 0.0005f, 0.8f + Rand(-0.3f, 0.3f)),
+                    new Vector3(Rand(0.9f, 1.4f), 0.003f, Rand(0.7f, 1.1f)), new Vector3(0, Rand(0f, 180f), 0), false);
+            var bags = new[] { lib.blackCanvas, lib.blackCanvas, lib.blackCanvas, lib.rubber, lib.jute, lib.jute, lib.crateBlue, lib.soil };
+            for (var i = 0; i < 26; i++)
+            {
+                var a = Rand(0f, Mathf.PI * 2f);
+                var r = Mathf.Sqrt(Rand(0f, 1f)) * 0.7f;
+                var size = Rand(0.16f, 0.34f) * (1.1f - r * 0.5f);
+                var height = (0.7f - r) * 0.55f;
+                Parts.Add(root, PrimitiveType.Sphere, bags[random.Next(bags.Length)],
+                    new Vector3(Mathf.Cos(a) * r, height + size * 0.25f, 0.8f + Mathf.Sin(a) * r * 1.1f),
+                    new Vector3(size * Rand(1f, 1.6f), size * Rand(0.5f, 0.8f), size * Rand(0.9f, 1.4f)),
+                    new Vector3(Rand(-25f, 25f), Rand(0f, 180f), Rand(-25f, 25f)), i < 8);
+            }
+
+            // a flattened carton and a crate on the slope
+            Parts.Box(root, lib.jute, new Vector3(-0.35f, 0.25f, 0.55f), new Vector3(0.45f, 0.04f, 0.35f), new Vector3(28f, 30f, 10f));
+            Parts.Box(root, lib.crateRed, new Vector3(0.3f, 0.28f, 1.05f), new Vector3(0.36f, 0.22f, 0.3f), new Vector3(-15f, 70f, 20f));
+            // litter at the foot: peel, wrappers, a bottle
+            var litter = new[] { lib.fruitBananas, lib.white, lib.crateBlue, lib.fruitOranges };
+            for (var i = 0; i < 14; i++)
+            {
+                var a = Rand(0f, Mathf.PI * 2f);
+                var r = Rand(0.75f, 1.15f);
+                Parts.Box(root, litter[random.Next(litter.Length)], new Vector3(Mathf.Cos(a) * r, 0.012f, 0.8f + Mathf.Sin(a) * r),
+                    new Vector3(Rand(0.06f, 0.16f), 0.015f, Rand(0.05f, 0.1f)), new Vector3(0, Rand(0f, 180f), 0), false);
+            }
+
+            Parts.Add(root, PrimitiveType.Capsule, lib.carGlass, new Vector3(0.85f, 0.04f, 0.3f), new Vector3(0.07f, 0.12f, 0.07f), new Vector3(90f, 40f, 0), false);
+            return root.gameObject;
+        }
+
+        private float Rand(float min, float max) => min + (float)random.NextDouble() * (max - min);
 
         /// <summary>Another rickshaw in traffic, ridden slowly ahead of the player.</summary>
         private GameObject OtherRickshaw(Transform parent)
@@ -252,17 +352,25 @@ namespace RikshaRace.Game
         private GameObject Pothole(Transform parent)
         {
             var root = Parts.Group("Pothole", parent).transform;
-            Parts.Add(root, PrimitiveType.Cylinder, lib.potholeMat, new Vector3(0, 0.004f, 0.7f), new Vector3(1.7f, 0.004f, 1.6f), default, false);
-            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(0.05f, 0.012f, 0.72f), new Vector3(1.3f, 0.003f, 1.25f), new Vector3(0, 25f, 0), false);
-            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(-0.3f, 0.013f, 0.95f), new Vector3(0.7f, 0.003f, 0.6f), default, false);
-            // broken chunks of asphalt round the rim
-            for (var i = 0; i < 9; i++)
+            // a ragged hole: several overlapping dark patches rather than one neat disc
+            for (var i = 0; i < 5; i++)
             {
-                var a = i / 9f * Mathf.PI * 2f + (float)random.NextDouble() * 0.4f;
-                var r = 0.72f + (float)random.NextDouble() * 0.12f;
-                Parts.Box(root, lib.potholeMat, new Vector3(Mathf.Cos(a) * r, 0.025f, 0.7f + Mathf.Sin(a) * r * 0.95f),
-                    new Vector3(0.18f + (float)random.NextDouble() * 0.15f, 0.05f, 0.12f + (float)random.NextDouble() * 0.1f),
-                    new Vector3(0, a * Mathf.Rad2Deg, 0), false);
+                var a = i / 5f * Mathf.PI * 2f + Rand(-0.3f, 0.3f);
+                Parts.Add(root, PrimitiveType.Cylinder, lib.potholeMat,
+                    new Vector3(Mathf.Cos(a) * 0.32f, 0.004f + i * 0.0004f, 0.7f + Mathf.Sin(a) * 0.3f),
+                    new Vector3(Rand(0.8f, 1.2f), 0.003f, Rand(0.7f, 1.05f)), new Vector3(0, Rand(0f, 180f), 0), false);
+            }
+
+            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(0.05f, 0.012f, 0.72f), new Vector3(1.25f, 0.003f, 1.1f), new Vector3(0, 25f, 0), false);
+            Parts.Add(root, PrimitiveType.Cylinder, lib.water, new Vector3(-0.3f, 0.013f, 0.95f), new Vector3(0.7f, 0.003f, 0.55f), default, false);
+            // a few broken lumps of asphalt lying loose round the rim, all different
+            for (var i = 0; i < 6; i++)
+            {
+                var a = Rand(0f, Mathf.PI * 2f);
+                var r = Rand(0.7f, 0.95f);
+                var size = Rand(0.07f, 0.16f);
+                Parts.Box(root, lib.potholeMat, new Vector3(Mathf.Cos(a) * r, size * 0.3f, 0.7f + Mathf.Sin(a) * r),
+                    new Vector3(size * Rand(1f, 1.8f), size * 0.6f, size), new Vector3(Rand(-20f, 20f), Rand(0f, 180f), Rand(-20f, 20f)), false);
             }
 
             return root.gameObject;

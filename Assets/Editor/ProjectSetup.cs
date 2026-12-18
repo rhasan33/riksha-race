@@ -411,6 +411,7 @@ namespace RikshaRace.EditorTools
             lib.leaves = Drawn("Leaves", "leaves", 0.15f, 0f);
             Cutout(lib.leaves);
             lib.wood = Lit("Wood", Hex("#8a6440"), 0.15f, slot: "bark", tiling: Vector2.one);
+            lib.jute = Lit("Jute", Hex("#a88a5c"), 0.08f);
             lib.fruitOranges = Drawn("FruitOranges", "fruit", 0.35f, 0f);
             lib.fruitOranges.SetTextureScale("_BaseMap", new Vector2(0.5f, 1f));
             lib.fruitBananas = Drawn("FruitBananas", "fruit", 0.3f, 0f);

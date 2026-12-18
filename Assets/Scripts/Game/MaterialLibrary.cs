@@ -56,6 +56,7 @@ namespace RikshaRace.Game
         public Material hedge;
         public Material leaves;
         public Material wood;
+        public Material jute;
         public Material fruitOranges;
         public Material fruitBananas;
         public Material crateBlue;

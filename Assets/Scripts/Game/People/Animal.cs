@@ -79,12 +79,14 @@ namespace RikshaRace.Game
     }
 
     /// <summary>
-    /// Keeps a cow that is standing in the rickshaw's lane alive: it ambles on the spot,
+    /// Keeps an animal that is standing in the rickshaw's lane alive: it ambles on the spot,
     /// turned across the road, swinging a little from side to side.
     /// </summary>
     public sealed class AmblingAnimal : MonoBehaviour
     {
         public Animal animal;
+        public float centreZ = 1.1f;
+        public float sway = 0.35f;
         private float phase;
         private float yaw;
 
@@ -101,7 +103,7 @@ namespace RikshaRace.Game
             phase += Time.deltaTime;
             var t = animal.transform;
             t.localRotation = Quaternion.Euler(0, yaw + Mathf.Sin(phase * 0.4f) * 15f, 0);
-            t.localPosition = new Vector3(Mathf.Sin(phase * 0.3f) * 0.35f, 0, 1.1f);
+            t.localPosition = new Vector3(Mathf.Sin(phase * 0.3f) * sway, 0, centreZ);
         }
     }
 }
