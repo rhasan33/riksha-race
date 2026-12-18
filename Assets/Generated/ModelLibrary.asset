@@ -31,11 +31,38 @@ MonoBehaviour:
     clipRoles: []
     clipSpeeds: []
   cow:
-    prefab: {fileID: -6689036041284674117, guid: 730c039e042f345779dcf3f6611c1654, type: 3}
-    yaw: -90
-    clips: []
-    clipRoles: []
-    clipSpeeds: []
+    prefab: {fileID: 8128668236925612103, guid: dca7ad13929c24532b859ddf73b46520, type: 3}
+    yaw: 0
+    clips:
+    - {fileID: 7892967510291176348, guid: dca7ad13929c24532b859ddf73b46520, type: 3}
+    clipRoles:
+    - walk
+    clipSpeeds:
+    - 1.2
+  goat:
+    prefab: {fileID: 8128668236925612103, guid: 6dba8992e7ae54c43930363ad9933a18, type: 3}
+    yaw: 0
+    clips:
+    - {fileID: -4832708865683171987, guid: 6dba8992e7ae54c43930363ad9933a18, type: 3}
+    - {fileID: 5635464077512674468, guid: 6dba8992e7ae54c43930363ad9933a18, type: 3}
+    - {fileID: 8365973661860807626, guid: 6dba8992e7ae54c43930363ad9933a18, type: 3}
+    clipRoles:
+    - walk
+    - idle
+    - idle
+    clipSpeeds:
+    - 0.9
+    - 0
+    - 0
+  dog:
+    prefab: {fileID: 8128668236925612103, guid: 92fd8ddd53f4745279418424faf834d4, type: 3}
+    yaw: 0
+    clips:
+    - {fileID: -6005717269807930165, guid: 92fd8ddd53f4745279418424faf834d4, type: 3}
+    clipRoles:
+    - walk
+    clipSpeeds:
+    - 1.3
   trees:
   - prefab: {fileID: -6689036041284674117, guid: b647363b61eff499a96fa2da57b03ca8, type: 3}
     yaw: 0
