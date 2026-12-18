@@ -4,7 +4,7 @@ updated: 2026-12-18
 ---
 # Pick up here
 
-Owner's new direction (2026-12-18): make the game look like [[khilgaon-target.png]] (Shahid Baki Rd, Khilgaon) with the painted rickshaw from [[painted-rickshaw.gif]], and use that look on the other roads too. Tickets are mirrored to Trello once it is connected. Order:
+Owner's new direction (2026-12-18): make the game look like [[khilgaon-target.png]] (Shahid Baki Rd, Khilgaon) with the painted rickshaw from [[painted-rickshaw.gif]], and use that look on the other roads too. Implementation tickets live on Trello: https://trello.com/b/mnk3OUan/riksha-race. Order:
 
 1. [[RR-022 Painted rickshaw from the owner's reference]] and [[RR-023 Rider outfit to match the reference]], then a preview for approval.
 2. [[RR-024 Khilgaon Shahid Baki Road street]], then a preview.
