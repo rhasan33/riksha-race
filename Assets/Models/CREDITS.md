@@ -15,6 +15,9 @@ They are used unchanged unless noted.
 - `pedestrians/kurta`: [DIWALI KURTA](https://sketchfab.com/3d-models/1cf475bf80424766985d7b0cd1db9732) by [Ritesh11](https://sketchfab.com/ritesh11.exe), CC BY 4.0
 - `pedestrians/muslimah`: [Talking Muslimah](https://sketchfab.com/3d-models/ad71e109e41c4afaa23b07b450f543d0) by [bbrightkidsconsult](https://sketchfab.com/bbrightkidsconsult), CC BY 4.0
 - `pedestrians/briefcase`: [Man Standing W Briefcase Idle_Kinstyuri](https://sketchfab.com/3d-models/2bea7dce1a944ec0ae4aaa29f294caaa) by [yuriannoue](https://sketchfab.com/yuriannoue), CC BY 4.0
+- `animals/cow`: [Brahman Cow](https://sketchfab.com/3d-models/d77b862414c048728e02d66671808d13) by [kunyong_Chen](https://sketchfab.com/kunyong_Chen), CC BY 4.0
+- `animals/goat`: [GOAT ANIMATION](https://sketchfab.com/3d-models/383420570f8847adaed5a1a46c19b3e9) by [MUD](https://sketchfab.com/Mud1667), CC BY 4.0
+- `animals/dog`: [Lowpoly Dog Walk](https://sketchfab.com/3d-models/66843ae01ed74b50bb1613cc05758037) by [timesen](https://sketchfab.com/timesen), CC BY 4.0
 
 Each pedestrian plays the motion-captured clip that came with it. `clips.txt` in a model's
 folder says which clips to use and, for walks, how fast the stride covers ground.
