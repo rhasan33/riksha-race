@@ -9,11 +9,11 @@ Ticket ids run RR-001 upwards. Update a ticket's `status` and this board togethe
 
 ## In review
 - [[RR-021 Steady 60 fps on the S24 Ultra]]
+- [[RR-022 Painted rickshaw from the owner's reference]]
+- [[RR-023 Rider outfit to match the reference]]
 
 ## To do
 - [[RR-019 Denser traffic]]
-- [[RR-022 Painted rickshaw from the owner's reference]]
-- [[RR-023 Rider outfit to match the reference]]
 - [[RR-024 Khilgaon Shahid Baki Road street]]
 - [[RR-025 Several road types in one run]]
 - [[RR-026 HUD and controls from the reference]]
