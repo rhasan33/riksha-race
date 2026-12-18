@@ -110,18 +110,20 @@ namespace RikshaRace.EditorTools
                 AssetDatabase.CreateAsset(asset, assetPath);
             }
 
-            // tuned for flagship phones (Galaxy S24 Ultra class): crisp soft shadows out to the
-            // horizon, 4x MSAA at native resolution and ambient occlusion
+            // tuned for flagship phones (Galaxy S24 Ultra class) at a steady 60 fps: 4x MSAA at
+            // native resolution, soft shadows in two cascades (the near one sharp around the
+            // rickshaw, the far one covering the street into the haze) and half-resolution AO.
+            // 4K shadows in three cascades cost about a third of the frame for no visible gain.
             asset.supportsHDR = true;
             asset.msaaSampleCount = 4;
-            asset.shadowDistance = 120f;
-            asset.shadowCascadeCount = 3;
-            asset.cascade3Split = new Vector2(0.12f, 0.4f);
-            asset.mainLightShadowmapResolution = 4096;
+            asset.shadowDistance = 90f;
+            asset.shadowCascadeCount = 2;
+            asset.cascade2Split = 0.22f;
+            asset.mainLightShadowmapResolution = 2048;
             asset.renderScale = 1f;
             var so = new SerializedObject(asset);
             so.FindProperty("m_SoftShadowsSupported").boolValue = true;
-            so.FindProperty("m_SoftShadowQuality").intValue = (int)SoftShadowQuality.High;
+            so.FindProperty("m_SoftShadowQuality").intValue = (int)SoftShadowQuality.Medium;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
             AddAmbientOcclusion(asset);
@@ -139,21 +141,46 @@ namespace RikshaRace.EditorTools
         }
 
         /// <summary>Adds a screen-space ambient occlusion feature to the renderer, once.</summary>
+        /// <summary>Half-resolution AO from depth alone, with few samples: cheap enough for a phone.</summary>
+        private static void ConfigureAmbientOcclusion(ScreenSpaceAmbientOcclusion ssao)
+        {
+            var feature = new SerializedObject(ssao);
+            void Set(string name, System.Action<SerializedProperty> apply)
+            {
+                var p = feature.FindProperty($"m_Settings.{name}");
+                if (p != null) apply(p);
+                else Debug.LogWarning($"SSAO setting {name} not found");
+            }
+
+            Set("Intensity", p => p.floatValue = 1.2f);
+            Set("Radius", p => p.floatValue = 0.3f);
+            Set("DirectLightingStrength", p => p.floatValue = 0.2f);
+            Set("Falloff", p => p.floatValue = 60f);
+            Set("Downsample", p => p.boolValue = true);
+            Set("Source", p => p.enumValueIndex = 0);
+            Set("Samples", p => p.enumValueIndex = 2);
+            Set("BlurQuality", p => p.enumValueIndex = 2);
+            feature.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(ssao);
+        }
+
         private static void AddAmbientOcclusion(UniversalRenderPipelineAsset asset)
         {
             var path = $"{SettingsDir}/URP_Renderer.asset";
             var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(path);
-            if (renderer == null || renderer.rendererFeatures.Any(f => f is ScreenSpaceAmbientOcclusion)) return;
+            if (renderer == null) return;
+            var existing = renderer.rendererFeatures.OfType<ScreenSpaceAmbientOcclusion>().FirstOrDefault();
+            if (existing != null)
+            {
+                ConfigureAmbientOcclusion(existing);
+                EditorUtility.SetDirty(renderer);
+                return;
+            }
 
             var ssao = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
             ssao.name = "SSAO";
             AssetDatabase.AddObjectToAsset(ssao, renderer);
-            var feature = new SerializedObject(ssao);
-            feature.FindProperty("m_Settings.Intensity").floatValue = 1.2f;
-            feature.FindProperty("m_Settings.Radius").floatValue = 0.3f;
-            feature.FindProperty("m_Settings.DirectLightingStrength").floatValue = 0.2f;
-            feature.FindProperty("m_Settings.Falloff").floatValue = 60f;
-            feature.ApplyModifiedPropertiesWithoutUndo();
+            ConfigureAmbientOcclusion(ssao);
 
             AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ssao, out _, out long localId);
             var data = new SerializedObject(renderer);
