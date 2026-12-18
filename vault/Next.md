@@ -10,9 +10,10 @@ Owner's direction (2026-12-19): racing game with several stages against rival ri
 2. [[RR-031 Racing stages against rival rickshaws]] (design first, show the owner), then [[RR-032 Moving cows and goats]] and [[RR-033 More obstacle types]].
 3. [[RR-025 Several road types in one run]] as the stages' settings.
 4. [[RR-019 Denser traffic]] and [[RR-026 HUD and controls from the reference]].
-5. [[RR-021 Steady 60 fps on the S24 Ultra]] after the new art, then install on the phone.
+5. [[RR-035 Graphics quality close to the reference]]: lighting, colour grading, materials, vegetation, density, with before/after captures against the reference.
+6. [[RR-021 Steady 60 fps on the S24 Ultra]] after the new art, then install on the phone.
 
 ## State
 - Everything approved is on `main`; tests 102/102 on the Mac.
 - Unity work needs the owner's Mac awake and the Claude app open.
-- Next ticket id: RR-035.
+- Next ticket id: RR-036.

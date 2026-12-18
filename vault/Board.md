@@ -8,6 +8,7 @@ Ticket ids run RR-001 upwards. Update a ticket's `status` and this board togethe
 ## In progress
 - [[RR-024 Khilgaon Shahid Baki Road street]]
 - [[RR-031 Racing stages against rival rickshaws]]
+- [[RR-033 More obstacle types]]
 
 ## In review
 - [[RR-021 Steady 60 fps on the S24 Ultra]]
@@ -18,8 +19,8 @@ Ticket ids run RR-001 upwards. Update a ticket's `status` and this board togethe
 - [[RR-026 HUD and controls from the reference]]
 - [[RR-030 Faint Dhaka lane marks]]
 - [[RR-032 Moving cows and goats]]
-- [[RR-033 More obstacle types]]
 - [[RR-034 Water-filled potholes and wheel splashes]]
+- [[RR-035 Graphics quality close to the reference]]
 
 ## Done
 - [[RR-001 2D libGDX prototype]]
