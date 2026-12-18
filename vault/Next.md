@@ -15,4 +15,4 @@ Owner's new direction (2026-12-18): make the game look like [[khilgaon-target.pn
 ## State
 - Everything approved is on `main`; tests 102/102 on the Mac.
 - Unity work needs the owner's Mac awake and the Claude app open.
-- Next ticket id: RR-027.
+- Next ticket id: RR-030 (RR-027 3D shop goods, RR-028 lake high-rises, RR-029 riders on traffic rickshaws are in the Trello backlog).
