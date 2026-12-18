@@ -11,3 +11,4 @@ tags: [decisions]
 - 2026-12-17: Art preview 2 (buildings, shops, Bangla signboards, trees, sky) approved and merged to main.
 - 2026-12-17: Young puller (checked lungi, blue shirt, black hair, clean-shaven) approved and merged to main.
 - 2026-12-18: New art direction from the owner: Khilgaon Shahid Baki Road look and the painted flower rickshaw, applied to other roads too. Tickets go to Trello for implementation.
+- 2026-12-19: Owner wants a racing game with several stages against multiple rival rickshaws, hardly any lane marks, moving cows and goats, more obstacle types, and water-filled potholes with wheel splashes. Wreck rule stays. See RR-030 to RR-034.

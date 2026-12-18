@@ -6,17 +6,20 @@ tags: [board]
 Ticket ids run RR-001 upwards. Update a ticket's `status` and this board together. Implementation cards are on Trello: https://trello.com/b/caqfp1zG/game-dev-production-pipeline (card names start with the RR id).
 
 ## In progress
+- [[RR-024 Khilgaon Shahid Baki Road street]]
 
 ## In review
 - [[RR-021 Steady 60 fps on the S24 Ultra]]
-- [[RR-022 Painted rickshaw from the owner's reference]]
-- [[RR-023 Rider outfit to match the reference]]
 
 ## To do
 - [[RR-019 Denser traffic]]
-- [[RR-024 Khilgaon Shahid Baki Road street]]
 - [[RR-025 Several road types in one run]]
 - [[RR-026 HUD and controls from the reference]]
+- [[RR-030 Faint Dhaka lane marks]]
+- [[RR-031 Racing stages against rival rickshaws]]
+- [[RR-032 Moving cows and goats]]
+- [[RR-033 More obstacle types]]
+- [[RR-034 Water-filled potholes and wheel splashes]]
 
 ## Done
 - [[RR-001 2D libGDX prototype]]
@@ -38,4 +41,6 @@ Ticket ids run RR-001 upwards. Update a ticket's `status` and this board togethe
 - [[RR-017 Warm Dhaka sky and haze]]
 - [[RR-018 Art preview sheet for approval]]
 - [[RR-020 Obsidian vault for tickets and memory]]
+- [[RR-022 Painted rickshaw from the owner's reference]]
+- [[RR-023 Rider outfit to match the reference]]
 
