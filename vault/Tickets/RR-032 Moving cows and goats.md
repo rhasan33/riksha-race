@@ -1,7 +1,7 @@
 ---
 id: RR-032
 title: Moving cows and goats
-status: todo
+status: review
 area: art
 created: 2026-12-19
 updated: 2026-12-19
@@ -9,7 +9,7 @@ tags: [ticket, art]
 ---
 # RR-032 Moving cows and goats
 
-**Status:** To do
+**Status:** In review
 
 ## What
 Cows and goats wander across the road with walk animations instead of standing still, and goats come in small herds. The collision logic follows them and stays fair (they never block every lane). Tests cover the movement rules.
@@ -22,3 +22,4 @@ Cows and goats wander across the road with walk animations instead of standing s
 
 ## Log
 - 2026-12-19: ticket created from the owner's message.
+- 2026-12-19: Moving cows, goats and dogs shown in preview 6.
