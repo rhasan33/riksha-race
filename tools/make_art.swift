@@ -461,6 +461,98 @@ save("gamchha", width: 256, height: 256) { c in
     }
 }
 
+// ------------------------------------------------------------------ Khilgaon street
+// Painted kerb stones: alternating yellow and black blocks, worn at the edges.
+save("kerb_stripes", width: 256, height: 64) { c in
+    c.setFillColor(rgb(0xf2c21b).cgColor); c.fill(CGRect(x: 0, y: 0, width: 128, height: 64))
+    c.setFillColor(rgb(0x1c1c1c).cgColor); c.fill(CGRect(x: 128, y: 0, width: 128, height: 64))
+    for _ in 0..<160 {
+        c.setFillColor(NSColor(white: r(0.4, 0.7), alpha: r(0.15, 0.4)).cgColor)
+        c.fillEllipse(in: CGRect(x: r(0, 256), y: r(0, 64), width: r(2, 9), height: r(2, 6)))
+    }
+    c.setFillColor(NSColor(white: 0.55, alpha: 0.5).cgColor)
+    c.fill(CGRect(x: 126, y: 0, width: 4, height: 64)); c.fill(CGRect(x: 0, y: 0, width: 3, height: 64))
+}
+
+// Leafy canopy card (rain trees, mahogany) and a lower, denser hedge card, both on transparent.
+func foliageCard(_ name: String, leaves: Int, size: CGFloat, greens: [UInt32], blob: (CGFloat, CGFloat)) {
+    save(name, width: 512, height: 512) { c in
+        c.clear(CGRect(x: 0, y: 0, width: 512, height: 512))
+        for i in 0..<leaves {
+            let x = r(16, 496), y = r(16, 496)
+            let dx = (x - 256) / blob.0, dy = (y - 256) / blob.1
+            if dx * dx + dy * dy > 1 { continue }
+            c.saveGState()
+            c.translateBy(x: x, y: y)
+            c.rotate(by: r(0, .pi * 2))
+            // lighter leaves towards the top, where the sun hits
+            let shade = greens[min(greens.count - 1, Int(r(0, CGFloat(greens.count)) * (0.6 + 0.4 * (1 - y / 512))))]
+            c.setFillColor(rgb(shade).cgColor)
+            let w = size * r(0.8, 1.25)
+            c.fillEllipse(in: CGRect(x: -w, y: -w * 0.42, width: w * 2, height: w * 0.84))
+            if i % 3 == 0 {
+                c.setStrokeColor(NSColor(white: 0, alpha: 0.25).cgColor)
+                c.setLineWidth(1)
+                c.move(to: CGPoint(x: -w, y: 0)); c.addLine(to: CGPoint(x: w, y: 0)); c.strokePath()
+            }
+            c.restoreGState()
+        }
+    }
+}
+foliageCard("leaves", leaves: 2600, size: 13, greens: [0x8fbf4a, 0x6fa23a, 0x4f8a2e, 0x3a6e24, 0x2b5a1c], blob: (238, 222))
+foliageCard("hedge", leaves: 3200, size: 9, greens: [0x9ccb52, 0x79b043, 0x5a9634, 0x3f7a28, 0x2e6420], blob: (250, 240))
+
+// Fruit stall goods: a heaped tray of oranges (left) and hanging banana bunches (right).
+save("fruit", width: 1024, height: 512) { c in
+    c.setFillColor(rgb(0x6b4a2a).cgColor); c.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
+    for row in 0..<14 {
+        for col in 0..<14 {
+            let x = CGFloat(col) * 37 + (row % 2 == 0 ? 0 : 18) + r(-4, 4), y = CGFloat(row) * 37 + r(-4, 4)
+            let colour = [0xf28a1a, 0xf59a22, 0xe9761a, 0xf6b030][Int(r(0, 4))] as UInt32
+            c.setFillColor(rgb(colour).cgColor)
+            c.fillEllipse(in: CGRect(x: x, y: y, width: 38, height: 38))
+            c.setFillColor(NSColor(white: 1, alpha: 0.35).cgColor)
+            c.fillEllipse(in: CGRect(x: x + 9, y: y + 22, width: 10, height: 8))
+            c.setFillColor(rgb(0x3d6e1e).cgColor)
+            c.fillEllipse(in: CGRect(x: x + 17, y: y + 17, width: 4, height: 4))
+        }
+    }
+    c.setFillColor(rgb(0x2a4a2a).cgColor); c.fill(CGRect(x: 512, y: 0, width: 512, height: 512))
+    for bunch in 0..<4 {
+        let bx = 560 + CGFloat(bunch) * 118
+        c.setFillColor(rgb(0x4a3a1a).cgColor)
+        c.fill(CGRect(x: bx + 40, y: 20, width: 10, height: 470))
+        for tier in 0..<7 {
+            for k in 0..<6 {
+                let y = 60 + CGFloat(tier) * 62 + r(-6, 6)
+                c.saveGState()
+                c.translateBy(x: bx + 45, y: y)
+                c.rotate(by: (CGFloat(k) - 2.5) * 0.22)
+                c.setFillColor(rgb(tier < 2 ? 0xb9c93a : 0xf3d23a).cgColor)
+                c.fillEllipse(in: CGRect(x: -9, y: -55, width: 18, height: 60))
+                c.setFillColor(rgb(0x3a2a10).cgColor)
+                c.fillEllipse(in: CGRect(x: -3, y: -58, width: 6, height: 6))
+                c.restoreGState()
+            }
+        }
+    }
+}
+
+// Stacked plastic crates: a grid of slots on a moulded body.
+func crate(_ name: String, _ body: UInt32) {
+    save(name, width: 256, height: 256) { c in
+        c.setFillColor(rgb(body).cgColor); c.fill(CGRect(x: 0, y: 0, width: 256, height: 256))
+        c.setFillColor(NSColor(white: 0, alpha: 0.55).cgColor)
+        for row in 0..<4 { for col in 0..<6 {
+            c.fill(CGRect(x: 14 + CGFloat(col) * 40, y: 30 + CGFloat(row) * 50, width: 28, height: 34))
+        } }
+        c.setFillColor(NSColor(white: 1, alpha: 0.15).cgColor)
+        c.fill(CGRect(x: 0, y: 236, width: 256, height: 20))
+    }
+}
+crate("crate_blue", 0x1f5fbf)
+crate("crate_red", 0xc8202a)
+
 // ------------------------------------------------------------------ the puller's face
 // The rider model's face texture, made younger and Bangladeshi: the white eyebrows and
 // moustache become black, and the skin is tanned to a warm brown.
