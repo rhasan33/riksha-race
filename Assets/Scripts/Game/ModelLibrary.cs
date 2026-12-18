@@ -50,6 +50,8 @@ namespace RikshaRace.Game
         public ModelEntry bus = new ModelEntry();
         public ModelEntry cng = new ModelEntry();
         public ModelEntry cow = new ModelEntry();
+        public ModelEntry goat = new ModelEntry();
+        public ModelEntry dog = new ModelEntry();
         public ModelEntry[] trees = Array.Empty<ModelEntry>();
         public ModelEntry[] pedestrians = Array.Empty<ModelEntry>();
 

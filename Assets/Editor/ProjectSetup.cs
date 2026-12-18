@@ -541,7 +541,10 @@ namespace RikshaRace.EditorTools
             lib.rickshaw = Entry($"{ModelsDir}/rickshaw");
             lib.bus = Entry($"{ModelsDir}/bus");
             lib.cng = Entry($"{ModelsDir}/cng");
-            lib.cow = Entry($"{ModelsDir}/cow");
+            // walking Brahman (zebu) cows, a goat and a street dog, all with their own walk cycles
+            lib.cow = Entry($"{ModelsDir}/animals/cow");
+            lib.goat = Entry($"{ModelsDir}/animals/goat");
+            lib.dog = Entry($"{ModelsDir}/animals/dog");
             lib.trees = Entries($"{ModelsDir}/trees");
             lib.pedestrians = Entries($"{ModelsDir}/pedestrians");
             lib.rider = Entry($"{ModelsDir}/pedestrians/old_man");

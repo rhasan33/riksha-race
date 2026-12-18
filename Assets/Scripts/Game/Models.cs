@@ -21,6 +21,7 @@ namespace RikshaRace.Game
 
         public GameObject Build(ObstacleKind kind, Transform parent)
         {
+            if (kind == ObstacleKind.Cow && real != null && real.cow.IsSet) return LiveCow(parent);
             var entry = RealModel(kind);
             if (entry != null && entry.IsSet)
                 return ModelFitting.Instantiate(entry, parent, ObstacleSpec.Of(kind).Length, kind.ToString());
@@ -48,6 +49,15 @@ namespace RikshaRace.Game
                 case ObstacleKind.Rickshaw: return real.rickshaw;
                 default: return null;
             }
+        }
+
+        /// <summary>A cow standing in the road, ambling about on the spot as cows do.</summary>
+        private GameObject LiveCow(Transform parent)
+        {
+            var root = Parts.Group("Cow", parent);
+            var animal = Animal.Spawn(real.cow, root.transform, 2.3f, "Animal", random);
+            if (animal != null) root.AddComponent<AmblingAnimal>().animal = animal;
+            return root;
         }
 
         /// <summary>Another rickshaw in traffic, ridden slowly ahead of the player.</summary>
