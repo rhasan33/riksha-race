@@ -60,8 +60,9 @@ namespace RikshaRace.Logic
         private readonly float skill;
         private float nextLaneChange;
 
-        public Rival(int index, int lane, float pace, float skill, Random random)
+        public Rival(int index, int lane, float pace, float skill, Random random, float startDistance = 0f)
         {
+            Distance = startDistance;
             Index = index;
             Lane = lane;
             this.pace = pace;
@@ -79,10 +80,24 @@ namespace RikshaRace.Logic
         public float Speed(float elapsed) =>
             pace * skill * Math.Min(Tuning.MaxSpeed, Tuning.StartSpeed + Tuning.Acceleration * elapsed);
 
-        public void Update(float dt, float elapsed, float courseLength, int laneCount)
+        /// <summary>
+        /// Keeps the pack in the race: a rival far behind the player speeds up by up to 18 percent,
+        /// one far ahead eases off by up to 10 percent, both reached at <see cref="BandRange"/> metres.
+        /// </summary>
+        public const float BandRange = 150f;
+
+        public static float RubberBand(float rivalDistance, float playerDistance)
+        {
+            var gap = (rivalDistance - playerDistance) / BandRange;
+            gap = Math.Max(-1f, Math.Min(1f, gap));
+            return gap < 0f ? 1f - gap * 0.18f : 1f - gap * 0.10f;
+        }
+
+        public void Update(float dt, float elapsed, float courseLength, int laneCount, float playerDistance = float.NaN)
         {
             if (Finished) return;
-            Distance += Speed(elapsed) * dt;
+            var band = float.IsNaN(playerDistance) ? 1f : RubberBand(Distance, playerDistance);
+            Distance += Speed(elapsed) * band * dt;
             nextLaneChange -= dt;
             if (nextLaneChange <= 0f)
             {
@@ -121,11 +136,21 @@ namespace RikshaRace.Logic
             for (var i = 0; i < stage.RivalCount; i++)
             {
                 var skill = 0.94f + (float)random.NextDouble() * 0.12f;
-                rivals.Add(new Rival(i, i % World.LaneCount, stage.RivalPace, skill, random));
+                var lane = i % World.LaneCount;
+                rivals.Add(new Rival(i, lane, stage.RivalPace, skill, random, GridDistance(i, lane)));
             }
 
             lastPosition = Position;
         }
+
+        /// <summary>Metres between grid rows behind the start line.</summary>
+        public const float GridRowGap = 4f;
+
+        // The player starts in lane 1 at the line. Rivals line up in rows behind it, and a rival
+        // in the player's own lane starts one row further back so nobody overlaps.
+        private int GridDistanceRow(int index, int lane) => index / World.LaneCount + (lane == 1 ? 1 : 0);
+
+        private float GridDistance(int index, int lane) => -GridRowGap * GridDistanceRow(index, lane);
 
         public StageDef Stage { get; }
         public GameWorld World { get; }
@@ -233,7 +258,7 @@ namespace RikshaRace.Logic
             foreach (var rival in rivals)
             {
                 var wasFinished = rival.Finished;
-                rival.Update(dt, Elapsed, Stage.Length, World.LaneCount);
+                rival.Update(dt, Elapsed, Stage.Length, World.LaneCount, World.Distance);
                 if (!wasFinished && rival.Finished)
                     events.Add(new RaceEvent(RaceEventType.RivalFinished, rival.Index));
             }

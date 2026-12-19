@@ -38,7 +38,7 @@ namespace RikshaRace.Tests
             race.Perform(PlayerAction.SteerLeft);
             race.Update(2f);
             Assert.AreEqual(0f, race.World.Distance);
-            Assert.IsTrue(race.Rivals.All(r => r.Distance == 0f));
+            Assert.IsTrue(race.Rivals.All(r => r.Distance <= 0f), "rivals start on or behind the line");
             Assert.AreEqual(1, race.World.Rickshaw.Lane, "steering waits for the start");
             Assert.AreEqual(1, race.Position);
         }
@@ -50,6 +50,25 @@ namespace RikshaRace.Tests
             Assert.AreEqual(5, race.Rivals.Count);
             Assert.IsTrue(race.Rivals.All(r => r.Lane >= 0 && r.Lane < race.World.LaneCount));
             CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4 }, race.Rivals.Select(r => r.Index).ToArray());
+        }
+
+        [Test]
+        public void NoRivalStartsOnThePlayerOrAnotherRival()
+        {
+            var race = new Race(Stage(500f, 6, 0.9f), new Random(1));
+            var spots = race.Rivals.Select(r => (r.Lane, r.Distance)).ToList();
+            Assert.AreEqual(spots.Count, spots.Distinct().Count());
+            Assert.IsFalse(race.Rivals.Any(r => r.Lane == race.World.Rickshaw.Lane && r.Distance > -1f));
+        }
+
+        [Test]
+        public void RivalsFarBehindSpeedUpAndRivalsFarAheadEaseOff()
+        {
+            Assert.AreEqual(1f, Rival.RubberBand(100f, 100f), 1e-4f);
+            Assert.AreEqual(1.18f, Rival.RubberBand(0f, 500f), 1e-4f);
+            Assert.AreEqual(0.90f, Rival.RubberBand(500f, 0f), 1e-4f);
+            Assert.Greater(Rival.RubberBand(0f, 50f), 1f);
+            Assert.Less(Rival.RubberBand(50f, 0f), 1f);
         }
 
         [Test]
