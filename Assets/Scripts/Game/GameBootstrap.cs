@@ -6,7 +6,8 @@ namespace RikshaRace.Game
 {
     /// <summary>
     /// The one component in the scene. Builds the street and models, runs the
-    /// <see cref="GameSession"/> and keeps the 3D views in step with it.
+    /// <see cref="RaceSession"/> (stage menu, races against rival rickshaws, results) and
+    /// keeps the 3D views in step with it.
     /// </summary>
     public sealed class GameBootstrap : MonoBehaviour
     {
@@ -20,7 +21,9 @@ namespace RikshaRace.Game
 
         public AudioClip music;
 
-        private GameSession session;
+        private RaceSession session;
+        private Race viewedRace;
+        private readonly GameWorld idleWorld = new GameWorld();
         private GameWorld viewedWorld;
         private Models models;
         private Street street;
@@ -30,7 +33,7 @@ namespace RikshaRace.Game
         private CameraRig cameraRig;
         private Effects effects;
         private RickshawModel rickshaw;
-        private Hud hud;
+        private RaceHud hud;
         private AudioSource sfxSource;
         private readonly SwipeDetector swipes = new SwipeDetector();
         private readonly Dictionary<Obstacle, GameObject> views = new Dictionary<Obstacle, GameObject>();
@@ -52,7 +55,7 @@ namespace RikshaRace.Game
             rickshaw = models.Rickshaw(transform);
             effects = new Effects(materials, transform);
             cameraRig = new CameraRig(Camera.main);
-            hud = gameObject.AddComponent<Hud>();
+            hud = gameObject.AddComponent<RaceHud>();
 
             sfxSource = gameObject.AddComponent<AudioSource>();
             var musicSource = gameObject.AddComponent<AudioSource>();
@@ -61,7 +64,7 @@ namespace RikshaRace.Game
             musicSource.volume = 0.35f;
             if (music != null) musicSource.Play();
 
-            session = new GameSession(new HighScore(new PlayerPrefsScoreStore()), () => new GameWorld());
+            session = new RaceSession(new StageProgress(new PlayerPrefsStageStore()));
             hud.Session = session;
         }
 
@@ -73,9 +76,9 @@ namespace RikshaRace.Game
             var frame = session.Update(dt);
             hud.OnFrame(frame);
             foreach (var sfx in frame.Sounds) Play(sfx);
-            if (session.World != viewedWorld) ResetViews();
+            if (World != viewedWorld || session.Race != viewedRace) ResetViews();
             SyncViews(dt);
-            foreach (var e in frame.Events) React(e);
+            foreach (var e in frame.WorldEvents) React(e);
         }
 
         private void OnApplicationPause(bool paused)
@@ -92,11 +95,7 @@ namespace RikshaRace.Game
                 if (t.phase == TouchPhase.Began) swipes.TouchDown(t.position.x, t.position.y, Time.unscaledTime);
                 if (t.phase == TouchPhase.Ended)
                 {
-                    if (hud.PauseButtonContains(t.position))
-                    {
-                        session.TogglePause();
-                        continue;
-                    }
+                    if (hud.TapAt(t.position)) continue;
 
                     var action = swipes.TouchUp(t.position.x, t.position.y, Time.unscaledTime, Screen.width);
                     if (action.HasValue) session.Input(action.Value);
@@ -106,9 +105,8 @@ namespace RikshaRace.Game
             if (Input.touchCount == 0)
             {
                 if (Input.GetMouseButtonDown(0)) swipes.TouchDown(Input.mousePosition.x, Input.mousePosition.y, Time.unscaledTime);
-                if (Input.GetMouseButtonUp(0) && hud.PauseButtonContains(Input.mousePosition))
+                if (Input.GetMouseButtonUp(0) && hud.TapAt(Input.mousePosition))
                 {
-                    session.TogglePause();
                 }
                 else if (Input.GetMouseButtonUp(0))
                 {
@@ -119,16 +117,16 @@ namespace RikshaRace.Game
 
             // Escape is also the Android back button.
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) session.TogglePause();
+            if (Input.GetKeyDown(KeyCode.Return) && !session.NextStage()) session.Start();
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) session.Input(PlayerAction.SteerLeft);
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) session.Input(PlayerAction.SteerRight);
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow)) session.Input(PlayerAction.Jump);
         }
 
-        /// <summary>
-        /// Shows the rival rickshaws, start line and finish banner of <paramref name="race"/>
-        /// (whose <see cref="Race.World"/> should be the world on screen); null clears them.
-        /// </summary>
-        public void ShowRace(Race race) => rivals.Begin(race);
+        /// <summary>The world on screen: the race's, or an empty road behind the stage menu.</summary>
+        private GameWorld World => session.Race?.World ?? idleWorld;
+
+        private bool Racing => session.Flow == RaceFlow.Racing;
 
         private void ResetViews()
         {
@@ -139,19 +137,21 @@ namespace RikshaRace.Game
             herd.Reset();
             effects.Clear();
             cameraRig.Reset();
-            viewedWorld = session.World;
+            viewedWorld = World;
+            viewedRace = session.Race;
+            rivals.Begin(session.Race);
         }
 
         private void SyncViews(float dt)
         {
-            var world = session.World;
+            var world = World;
             var r = world.Rickshaw;
             var z = world.Distance;
 
             rickshaw.transform.position = new Vector3(Street.LaneX(r.LanePosition), 0, z - Tuning.RickshawLength / 2f);
             var lean = r.Lane - r.LanePosition;
             var blink = r.IsInvulnerable && !r.IsWrecked && Mathf.FloorToInt(r.InvulnerableFor * 14f) % 2 == 1;
-            var pedalling = session.Phase == Phase.Playing ? world.Speed : 0f;
+            var pedalling = Racing ? world.Speed : 0f;
             rickshaw.Animate(pedalling, r.Height, lean, r.IsWrecked, !blink, dt);
 
             stale.Clear();
@@ -177,8 +177,8 @@ namespace RikshaRace.Game
             }
 
             street.Follow(z);
-            crowd.Update(z, session.Phase == Phase.Playing ? world.Speed : 0f, dt);
-            herd.Update(z, session.Phase == Phase.Playing ? world.Speed : 0f, dt);
+            crowd.Update(z, Racing ? world.Speed : 0f, dt);
+            herd.Update(z, Racing ? world.Speed : 0f, dt);
             rivals.Update(z, dt);
             var speedFraction = Mathf.InverseLerp(Tuning.StartSpeed, Tuning.MaxSpeed, world.Speed);
             cameraRig.Follow(new Vector3(Street.LaneX(r.LanePosition), 0, z), speedFraction, dt);
@@ -219,7 +219,7 @@ namespace RikshaRace.Game
                 case GameEventType.Hit when e.Kind == ObstacleKind.Puddle || e.Kind == ObstacleKind.Pothole:
                     // water: a splash from each wheel as it runs through, the front one first
                     cameraRig.AddShake(ObstacleSpec.Of(e.Kind).Damage / 80f);
-                    var strength = Mathf.Clamp01(session.World.Speed / 14f);
+                    var strength = Mathf.Clamp01(World.Speed / 14f);
                     var wheels = rickshaw.transform.position;
                     effects.Splash(wheels + new Vector3(0, 0.15f, Tuning.RickshawLength * 0.9f), strength);
                     effects.Splash(wheels + new Vector3(-0.6f, 0.15f, 0.45f), strength);
