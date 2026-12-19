@@ -57,6 +57,13 @@ MonoBehaviour:
   riderShirt: {fileID: 2100000, guid: 554ed54f921c14341befcecceba2d5d7, type: 2}
   gamchha: {fileID: 2100000, guid: 9e005e43fcd484b9cb85a9d63cd4ad66, type: 2}
   rickshawHood: {fileID: 2100000, guid: 27936d73d257d4d4f9b98fbc1a56c9fd, type: 2}
+  rivalHoods:
+  - {fileID: 2100000, guid: 2c388012f96224b90b689b6fe0e34f85, type: 2}
+  - {fileID: 2100000, guid: 17c2d0392d2ac4fc682452950bffc264, type: 2}
+  - {fileID: 2100000, guid: 9737671531a9d481b9d6267e04ae55fc, type: 2}
+  - {fileID: 2100000, guid: 8554f8be878c744e9bcc95f39654b493, type: 2}
+  - {fileID: 2100000, guid: 8c8d2b82402224297931ab6563f8a1e1, type: 2}
+  - {fileID: 2100000, guid: 3b4a65caf629b42bb907e15ce1670371, type: 2}
   rickshawBody: {fileID: 2100000, guid: ab214f7d1b68d49e1b0baf21f5c204a4, type: 2}
   rickshawSeat: {fileID: 2100000, guid: 480bdccea8e134191bb8b0c575808bee, type: 2}
   rickshawFrame: {fileID: 2100000, guid: 14fbd4560310a4d019a77f2aee172939, type: 2}
