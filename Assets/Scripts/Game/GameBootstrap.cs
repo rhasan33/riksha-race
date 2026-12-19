@@ -36,6 +36,12 @@ namespace RikshaRace.Game
         private RaceHud hud;
         private AudioSource sfxSource;
         private readonly SwipeDetector swipes = new SwipeDetector();
+        private readonly HashSet<int> pedalFingers = new HashSet<int>();
+        private int swipeFinger = -1;
+        private bool mouseOnPedal;
+
+        /// <summary>Holds the pedal down without a touch, for demos and automated captures.</summary>
+        [System.NonSerialized] public bool HoldPedal;
         private readonly Dictionary<Obstacle, GameObject> views = new Dictionary<Obstacle, GameObject>();
         private readonly Dictionary<ObstacleKind, Stack<GameObject>> pool = new Dictionary<ObstacleKind, Stack<GameObject>>();
         private readonly List<Obstacle> stale = new List<Obstacle>();
@@ -86,41 +92,75 @@ namespace RikshaRace.Game
             if (paused) session?.Pause();
         }
 
+        /// <summary>
+        /// Fingers on the pedal buttons hold the throttle or brake for as long as they stay down;
+        /// any other finger swipes to steer and jump, and taps the HUD's buttons.
+        /// </summary>
         private void ReadInput()
         {
+            var gas = false;
+            var brake = false;
             for (var i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i);
-                if (t.fingerId != 0) continue;
-                if (t.phase == TouchPhase.Began) swipes.TouchDown(t.position.x, t.position.y, Time.unscaledTime);
-                if (t.phase == TouchPhase.Ended)
+                if (t.phase == TouchPhase.Began)
                 {
-                    if (hud.TapAt(t.position)) continue;
-
-                    var action = swipes.TouchUp(t.position.x, t.position.y, Time.unscaledTime, Screen.width);
-                    if (action.HasValue) session.Input(action.Value);
+                    if (Racing && hud.PedalAt(t.position) != Pedal.None) pedalFingers.Add(t.fingerId);
+                    else if (swipeFinger < 0)
+                    {
+                        swipeFinger = t.fingerId;
+                        swipes.TouchDown(t.position.x, t.position.y, Time.unscaledTime);
+                    }
                 }
+
+                var ended = t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled;
+                if (pedalFingers.Contains(t.fingerId))
+                {
+                    // sliding a thumb from one pedal to the other swaps them
+                    var pedal = hud.PedalAt(t.position);
+                    if (!ended) { gas |= pedal == Pedal.Accelerate; brake |= pedal == Pedal.Brake; }
+                    if (ended) pedalFingers.Remove(t.fingerId);
+                    continue;
+                }
+
+                if (t.fingerId != swipeFinger || !ended) continue;
+                swipeFinger = -1;
+                if (t.phase == TouchPhase.Canceled || hud.TapAt(t.position)) continue;
+                var action = swipes.TouchUp(t.position.x, t.position.y, Time.unscaledTime, Screen.width);
+                if (action.HasValue) session.Input(action.Value);
             }
 
             if (Input.touchCount == 0)
             {
-                if (Input.GetMouseButtonDown(0)) swipes.TouchDown(Input.mousePosition.x, Input.mousePosition.y, Time.unscaledTime);
-                if (Input.GetMouseButtonUp(0) && hud.TapAt(Input.mousePosition))
+                pedalFingers.Clear();
+                swipeFinger = -1;
+                var mouse = (Vector2)Input.mousePosition;
+                if (Input.GetMouseButtonDown(0)) mouseOnPedal = Racing && hud.PedalAt(mouse) != Pedal.None;
+                if (Input.GetMouseButton(0) && mouseOnPedal)
                 {
+                    var pedal = hud.PedalAt(mouse);
+                    gas |= pedal == Pedal.Accelerate;
+                    brake |= pedal == Pedal.Brake;
                 }
-                else if (Input.GetMouseButtonUp(0))
+                else if (Input.GetMouseButtonDown(0)) swipes.TouchDown(mouse.x, mouse.y, Time.unscaledTime);
+                else if (Input.GetMouseButtonUp(0) && !mouseOnPedal && !hud.TapAt(mouse))
                 {
-                    var action = swipes.TouchUp(Input.mousePosition.x, Input.mousePosition.y, Time.unscaledTime, Screen.width);
+                    var action = swipes.TouchUp(mouse.x, mouse.y, Time.unscaledTime, Screen.width);
                     if (action.HasValue) session.Input(action.Value);
                 }
             }
+
+            // keyboard: W or up to pedal, S or down to brake, space to jump
+            gas |= Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || HoldPedal;
+            brake |= Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+            session.SetPedals(gas, brake);
 
             // Escape is also the Android back button.
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P)) session.TogglePause();
             if (Input.GetKeyDown(KeyCode.Return) && !session.NextStage()) session.Start();
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) session.Input(PlayerAction.SteerLeft);
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) session.Input(PlayerAction.SteerRight);
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow)) session.Input(PlayerAction.Jump);
+            if (Input.GetKeyDown(KeyCode.Space)) session.Input(PlayerAction.Jump);
         }
 
         /// <summary>The world on screen: the race's, or an empty road behind the stage menu.</summary>
@@ -152,7 +192,14 @@ namespace RikshaRace.Game
             var lean = r.Lane - r.LanePosition;
             var blink = r.IsInvulnerable && !r.IsWrecked && Mathf.FloorToInt(r.InvulnerableFor * 14f) % 2 == 1;
             var pedalling = Racing ? world.Speed : 0f;
+            rickshaw.Sprint = Racing && world.Accelerating ? 1f : 0f;
+            rickshaw.Braking = Racing && world.Braking ? 1f : 0f;
             rickshaw.Animate(pedalling, r.Height, lean, r.IsWrecked, !blink, dt);
+            if (Racing && world.Braking && r.Height <= 0f)
+            {
+                var back = rickshaw.transform.position + new Vector3(0, 0.1f, 0.4f);
+                effects.BrakeDust(back + Vector3.left * 0.6f, back + Vector3.right * 0.6f, Mathf.Clamp01(world.Speed / 12f), dt);
+            }
 
             stale.Clear();
             foreach (var pair in views)
