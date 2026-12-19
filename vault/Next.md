@@ -16,4 +16,4 @@ Owner's direction (2026-12-19): racing game with several stages against rival ri
 ## State
 - Everything approved is on `main`; tests 102/102 on the Mac.
 - Unity work needs the owner's Mac awake and the Claude app open.
-- Next ticket id: RR-036.
+- Next ticket id: RR-037. [[RR-036 Accelerator brake and race feel]] in progress.
