@@ -10,6 +10,9 @@ namespace RikshaRace.Logic
         private readonly List<Obstacle> obstacles = new List<Obstacle>();
         private readonly List<GameEvent> pending = new List<GameEvent>();
         private float slowdownFor;
+        private float velocity = Tuning.StartSpeed;
+        private bool gas;
+        private bool brake;
 
         public GameWorld(Random random = null, int laneCount = Tuning.LaneCount)
         {
@@ -34,7 +37,29 @@ namespace RikshaRace.Logic
         /// <summary>Cruising speed before any hit slowdown.</summary>
         public float CruiseSpeed => Math.Min(Tuning.MaxSpeed, Tuning.StartSpeed + Tuning.Acceleration * Elapsed);
 
-        public float Speed => slowdownFor > 0f ? CruiseSpeed * Tuning.HitSlowdownFactor : CruiseSpeed;
+        /// <summary>
+        /// When true the player's pedals set the speed (a race); when false the speed ramps up on its
+        /// own with time, as in the endless run.
+        /// </summary>
+        public bool ManualThrottle { get; set; }
+
+        /// <summary>True while slipstreaming a rival: a higher top speed and a stronger pull.</summary>
+        public bool Drafting { get; set; }
+
+        public bool Accelerating => gas && !brake;
+        public bool Braking => brake;
+
+        /// <summary>The speed before any hit slowdown: the pedals' speed in a race, else the automatic cruise.</summary>
+        public float BaseSpeed => ManualThrottle ? velocity : CruiseSpeed;
+
+        public float Speed => slowdownFor > 0f ? BaseSpeed * Tuning.HitSlowdownFactor : BaseSpeed;
+
+        /// <summary>Holds the pedals for the coming updates. Braking wins over accelerating.</summary>
+        public void SetPedals(bool accelerate, bool braking)
+        {
+            gas = accelerate;
+            brake = braking;
+        }
 
         /// <summary>Points for the run: distance plus bonuses, times the combo multiplier.</summary>
         public int Score => Scoring.Points;
@@ -66,6 +91,7 @@ namespace RikshaRace.Logic
             pending.Clear();
             if (IsOver) return events;
 
+            if (ManualThrottle) UpdateVelocity(dt);
             var currentSpeed = Speed;
             Elapsed += dt;
             Distance += currentSpeed * dt;
@@ -103,6 +129,19 @@ namespace RikshaRace.Logic
             }
 
             return events;
+        }
+
+        private void UpdateVelocity(float dt)
+        {
+            var boost = Drafting ? Tuning.DraftBoost : 1f;
+            var top = Tuning.MaxSpeed * boost;
+            if (brake)
+                velocity = Math.Max(Math.Min(velocity, Tuning.BrakeFloorSpeed), velocity - Tuning.BrakeDeceleration * dt);
+            else if (gas)
+                velocity = Math.Min(top, velocity + Tuning.PedalAcceleration * boost * dt);
+            else
+                velocity = Math.Max(Math.Min(velocity, Tuning.CoastFloorSpeed), velocity - Tuning.CoastDeceleration * dt);
+            if (velocity > top) velocity = Math.Max(top, velocity - Tuning.BrakeDeceleration * dt);
         }
 
         /// <summary>

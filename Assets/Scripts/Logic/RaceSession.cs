@@ -118,6 +118,14 @@ namespace RikshaRace.Logic
             }
         }
 
+        /// <summary>Holds the pedals this frame; call it every frame. Only counts while racing.</summary>
+        public void SetPedals(bool accelerate, bool brake)
+        {
+            if (Race == null) return;
+            if (Flow == RaceFlow.Racing) Race.SetPedals(accelerate, brake);
+            else Race.SetPedals(false, false);
+        }
+
         public RaceFrame Update(float dt)
         {
             if (Flow == RaceFlow.Results) TimeOver += dt;

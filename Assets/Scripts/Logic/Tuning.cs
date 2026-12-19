@@ -9,6 +9,20 @@ namespace RikshaRace.Logic
         public const float MaxSpeed = 24f;
         public const float Acceleration = 0.12f;
 
+        /// <summary>Race throttle, metres per second squared. Brake is about three times the coast rate.</summary>
+        public const float PedalAcceleration = 6f;
+        public const float CoastDeceleration = 1.5f;
+        public const float BrakeDeceleration = 5f;
+
+        /// <summary>Coasting never slows below this; hard braking never below <see cref="BrakeFloorSpeed"/>.</summary>
+        public const float CoastFloorSpeed = 6f;
+        public const float BrakeFloorSpeed = 2f;
+
+        /// <summary>Slipstream: top speed and pull are this much higher while tucked in behind a rival.</summary>
+        public const float DraftBoost = 1.1f;
+        public const float DraftTime = 1f;
+        public const float DraftRange = 14f;
+
         public const float LaneSwitchSpeed = 6f;
         public const float JumpDuration = 0.75f;
         public const float JumpHeight = 1.6f;

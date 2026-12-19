@@ -78,7 +78,7 @@ namespace RikshaRace.Logic
         public float FinishTime { get; private set; } = -1f;
 
         public float Speed(float elapsed) =>
-            pace * skill * Math.Min(Tuning.MaxSpeed, Tuning.StartSpeed + Tuning.Acceleration * elapsed);
+            pace * skill * Math.Min(Tuning.MaxSpeed, Tuning.StartSpeed + Tuning.PedalAcceleration * elapsed);
 
         /// <summary>
         /// Keeps the pack in the race: a rival far behind the player speeds up by up to 18 percent,
@@ -92,6 +92,14 @@ namespace RikshaRace.Logic
             gap = Math.Max(-1f, Math.Min(1f, gap));
             return gap < 0f ? 1f - gap * 0.18f : 1f - gap * 0.10f;
         }
+
+        /// <summary>True if this rival is a few metres ahead in the player's lane, so the player can slipstream.</summary>
+        public bool IsInTowOf(int playerLane, float playerDistance) =>
+            !Finished && Lane == playerLane && Distance - playerDistance > 0f && Distance - playerDistance < Tuning.DraftRange;
+
+        /// <summary>True if this rival is close behind the player, in its lane or the next.</summary>
+        public bool IsCloseBehind(int playerLane, float playerDistance) =>
+            !Finished && Math.Abs(Lane - playerLane) <= 1 && playerDistance - Distance > 0f && playerDistance - Distance < 8f;
 
         public void Update(float dt, float elapsed, float courseLength, int laneCount, float playerDistance = float.NaN)
         {
@@ -133,6 +141,7 @@ namespace RikshaRace.Logic
             random = random ?? new Random();
             Stage = stage;
             World = world ?? new GameWorld(random);
+            World.ManualThrottle = true;
             for (var i = 0; i < stage.RivalCount; i++)
             {
                 var skill = 0.94f + (float)random.NextDouble() * 0.12f;
@@ -167,6 +176,21 @@ namespace RikshaRace.Logic
         public IReadOnlyList<GameEvent> WorldEvents { get; private set; } = Array.Empty<GameEvent>();
 
         public int RivalCountTotal => rivals.Count;
+
+        /// <summary>True while tucked in right behind a rival in the same lane, after a second of it.</summary>
+        public bool Drafting { get; private set; }
+
+        /// <summary>True when a rival is just behind the player, close enough to overtake soon.</summary>
+        public bool RivalCloseBehind { get; private set; }
+
+        private float draftTimer;
+
+        /// <summary>Holds the pedals; ignored (released) unless the race is on.</summary>
+        public void SetPedals(bool accelerate, bool brake)
+        {
+            if (Phase == RacePhase.Racing) World.SetPedals(accelerate, brake);
+            else World.SetPedals(false, false);
+        }
 
         /// <summary>The player's metres from the start line, clamped to the course.</summary>
         public float PlayerDistance => Math.Min(World.Distance, Stage.Length);
@@ -235,6 +259,17 @@ namespace RikshaRace.Logic
             events.Add(new RaceEvent(RaceEventType.CountdownTick, tick));
         }
 
+        private void UpdateTraffic(float dt)
+        {
+            var lane = World.Rickshaw.Lane;
+            var player = World.Distance;
+            var inTow = rivals.Any(r => r.IsInTowOf(lane, player));
+            draftTimer = inTow ? draftTimer + dt : 0f;
+            Drafting = draftTimer >= Tuning.DraftTime;
+            World.Drafting = Drafting;
+            RivalCloseBehind = rivals.Any(r => r.IsCloseBehind(lane, player));
+        }
+
         private void UpdateRacing(float dt, List<RaceEvent> events)
         {
             Elapsed += dt;
@@ -262,6 +297,8 @@ namespace RikshaRace.Logic
                 if (!wasFinished && rival.Finished)
                     events.Add(new RaceEvent(RaceEventType.RivalFinished, rival.Index));
             }
+
+            UpdateTraffic(dt);
 
             var position = Position;
             if (position < lastPosition) events.Add(new RaceEvent(RaceEventType.Overtook, position));

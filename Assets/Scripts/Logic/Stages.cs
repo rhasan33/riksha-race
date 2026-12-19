@@ -38,9 +38,9 @@ namespace RikshaRace.Logic
     {
         public static readonly IReadOnlyList<StageDef> All = new[]
         {
-            new StageDef("Khilgaon", RoadTheme.Khilgaon, 1200f, 4, 0.82f),
-            new StageDef("Hatirjheel", RoadTheme.Lakeside, 1600f, 5, 0.90f),
-            new StageDef("Old Dhaka Bazaar", RoadTheme.ShopStreet, 2000f, 6, 0.97f),
+            new StageDef("Khilgaon", RoadTheme.Khilgaon, 1200f, 4, 0.88f),
+            new StageDef("Hatirjheel", RoadTheme.Lakeside, 1600f, 5, 0.94f),
+            new StageDef("Old Dhaka Bazaar", RoadTheme.ShopStreet, 2000f, 6, 1.0f),
         };
     }
 }

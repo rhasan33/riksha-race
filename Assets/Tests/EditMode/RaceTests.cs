@@ -107,6 +107,7 @@ namespace RikshaRace.Tests
         public void FinishingFirstWithNoRivalsEarnsStars()
         {
             var race = Started(Stage(60f, 0, 0.8f));
+            race.SetPedals(true, false);
             var events = race.Update(10f);
             Assert.AreEqual(RacePhase.Finished, race.Phase);
             Assert.IsTrue(race.IsOver);
@@ -121,6 +122,7 @@ namespace RikshaRace.Tests
         public void ARivalCrossingFirstTakesFirstPlace()
         {
             var race = Started(Stage(200f, 1, 3f));
+            race.SetPedals(true, false);
             var events = race.Update(7.5f);
             CollectionAssert.Contains(events, new RaceEvent(RaceEventType.RivalFinished, 0));
             Assert.IsFalse(race.IsOver, "the race runs until the player finishes");
@@ -137,6 +139,7 @@ namespace RikshaRace.Tests
         public void PositionIsFixedOnceTheRaceIsOver()
         {
             var race = Started(Stage(60f, 1, 3f));
+            race.SetPedals(true, false);
             race.Update(10f);
             var position = race.Position;
             race.Update(30f);
@@ -148,6 +151,7 @@ namespace RikshaRace.Tests
         public void LastPlaceStillEarnsOneStar()
         {
             var race = Started(Stage(300f, 4, 3f));
+            race.SetPedals(true, false);
             race.Update(11f);
             race.Update(40f);
             Assert.AreEqual(RacePhase.Finished, race.Phase);
@@ -192,7 +196,88 @@ namespace RikshaRace.Tests
             var race = Started(Stage(1000f, 0, 0.8f));
             Assert.AreEqual(0f, race.Progress, 1e-3f);
             race.Update(5f);
-            Assert.That(race.Progress, Is.InRange(0.03f, 0.08f));
+            Assert.That(race.Progress, Is.InRange(0.02f, 0.08f));
+        }
+
+        [Test]
+        public void HoldingTheAcceleratorBuildsSpeedAndLettingGoCoastsDown()
+        {
+            var race = Started(Stage(100000f, 0, 0.8f));
+            race.SetPedals(true, false);
+            race.Update(2f);
+            var fast = race.World.Speed;
+            Assert.Greater(fast, Tuning.StartSpeed);
+            race.Update(10f);
+            Assert.AreEqual(Tuning.MaxSpeed, race.World.Speed, 1e-3f);
+
+            race.SetPedals(false, false);
+            race.Update(1f);
+            Assert.Less(race.World.Speed, Tuning.MaxSpeed);
+            race.Update(60f);
+            Assert.AreEqual(Tuning.CoastFloorSpeed, race.World.Speed, 1e-3f, "coasting settles at a walking pace");
+        }
+
+        [Test]
+        public void TheBrakeSlowsFasterThanCoastingAndBeatsTheAccelerator()
+        {
+            var coast = Started(Stage(100000f, 0, 0.8f));
+            coast.SetPedals(true, false);
+            coast.Update(8f);
+            var braked = Started(Stage(100000f, 0, 0.8f));
+            braked.SetPedals(true, false);
+            braked.Update(8f);
+
+            coast.SetPedals(false, false);
+            coast.Update(2f);
+            braked.SetPedals(true, true);
+            braked.Update(2f);
+            Assert.Less(braked.World.Speed, coast.World.Speed);
+            braked.Update(20f);
+            Assert.AreEqual(Tuning.BrakeFloorSpeed, braked.World.Speed, 1e-3f);
+        }
+
+        [Test]
+        public void PedalsDoNothingBeforeTheStartOrAfterTheFinish()
+        {
+            var race = new Race(Stage(60f, 0, 0.8f), new Random(1));
+            race.SetPedals(true, false);
+            Assert.IsFalse(race.World.Accelerating);
+
+            race = Started(Stage(60f, 0, 0.8f));
+            race.SetPedals(true, false);
+            race.Update(10f);
+            Assert.AreEqual(RacePhase.Finished, race.Phase);
+            race.SetPedals(true, false);
+            Assert.IsFalse(race.World.Accelerating);
+        }
+
+        [Test]
+        public void ARivalJustAheadInTheSameLaneIsInTowAndOneJustBehindIsClose()
+        {
+            var ahead = new Rival(0, 1, 0.9f, 1f, new Random(1), 8f);
+            Assert.IsTrue(ahead.IsInTowOf(1, 0f));
+            Assert.IsFalse(ahead.IsInTowOf(0, 0f), "another lane");
+            Assert.IsFalse(ahead.IsInTowOf(1, 9f), "already past it");
+            Assert.IsFalse(new Rival(0, 1, 0.9f, 1f, new Random(1), 40f).IsInTowOf(1, 0f), "too far");
+
+            var behind = new Rival(1, 2, 0.9f, 1f, new Random(1), -5f);
+            Assert.IsTrue(behind.IsCloseBehind(1, 0f), "next lane counts");
+            Assert.IsFalse(behind.IsCloseBehind(0, 0f), "two lanes away");
+            Assert.IsFalse(new Rival(1, 1, 0.9f, 1f, new Random(1), -30f).IsCloseBehind(1, 0f), "too far");
+        }
+
+        [Test]
+        public void ASlipstreamRaisesTheTopSpeed()
+        {
+            var world = new GameWorld(new Random(5)) { ManualThrottle = true, Drafting = true };
+            world.SetPedals(true, false);
+            // One long step: new obstacles spawn far ahead, so nothing is hit.
+            world.Update(20f);
+            Assert.IsFalse(world.IsOver);
+            Assert.AreEqual(Tuning.MaxSpeed * Tuning.DraftBoost, world.BaseSpeed, 1e-3f);
+            world.Drafting = false;
+            world.Update(1f);
+            Assert.Less(world.BaseSpeed, Tuning.MaxSpeed * Tuning.DraftBoost);
         }
 
         [Test]

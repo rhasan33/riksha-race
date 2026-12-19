@@ -14,8 +14,17 @@ namespace RikshaRace.Game
     /// returns, and call <see cref="TapAt"/> when a touch is released; if it returns true the HUD
     /// used the tap (a button), otherwise treat it as a swipe or tap for the game.
     /// </summary>
+    public enum Pedal
+    {
+        None,
+        Accelerate,
+        Brake,
+    }
+
     public sealed class RaceHud : MonoBehaviour
     {
+        private const float PedalSize = 230f;
+
         public RaceSession Session;
 
         private static readonly Color Gold = new Color(1f, 0.80f, 0.22f);
@@ -138,6 +147,35 @@ namespace RikshaRace.Game
             return false;
         }
 
+        /// <summary>
+        /// Which pedal a touch at <paramref name="screenPos"/> (pixels, origin bottom-left) is on.
+        /// Call it for every finger held down, every frame, while racing, and pass the result to
+        /// <see cref="RaceSession.SetPedals"/>. A finger that started on a pedal is not a swipe.
+        /// </summary>
+        public Pedal PedalAt(Vector2 screenPos)
+        {
+            UpdateLayout();
+            var p = new Vector2(screenPos.x, Screen.height - screenPos.y) / scale;
+            const float grow = 24f;
+            var brake = BrakeRect();
+            var gas = GasRect();
+            brake.xMin -= grow; brake.yMin -= grow; brake.xMax += grow; brake.yMax += grow;
+            gas.xMin -= grow; gas.yMin -= grow; gas.xMax += grow; gas.yMax += grow;
+            if (gas.Contains(p)) return Pedal.Accelerate;
+            return brake.Contains(p) ? Pedal.Brake : Pedal.None;
+        }
+
+        private Rect BrakeRect() => new Rect(safe.x, safe.yMax - PedalSize, PedalSize, PedalSize);
+
+        private Rect GasRect() => new Rect(safe.xMax - PedalSize, safe.yMax - PedalSize, PedalSize, PedalSize);
+
+        private void UpdateLayout()
+        {
+            scale = Mathf.Min(Screen.width, Screen.height) / 1080f;
+            var s = Screen.safeArea;
+            safe = new Rect(s.x / scale + 28, (Screen.height - s.yMax) / scale + 24, s.width / scale - 56, s.height / scale - 48);
+        }
+
         private void SyncRace()
         {
             if (Session.Race == trackedRace) return;
@@ -173,11 +211,9 @@ namespace RikshaRace.Game
             if (Session == null) return;
             if (label == null) label = new GUIStyle(GUI.skin.label) { richText = false, wordWrap = false, clipping = TextClipping.Overflow };
 
-            scale = Mathf.Min(Screen.width, Screen.height) / 1080f;
+            UpdateLayout();
             var w = Screen.width / scale;
             var h = Screen.height / scale;
-            var s = Screen.safeArea;
-            safe = new Rect(s.x / scale + 28, (Screen.height - s.yMax) / scale + 24, s.width / scale - 56, s.height / scale - 48);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             buttons.Clear();
 
@@ -238,6 +274,15 @@ namespace RikshaRace.Game
             if (Session.Flow == RaceFlow.Racing || Session.Flow == RaceFlow.Paused)
                 buttons.Add(new Button { Rect = pause, OnTap = Session.TogglePause });
 
+            DrawPedals(world);
+            if (Session.Flow == RaceFlow.Racing)
+            {
+                var pulse = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 8f);
+                var banner = new Rect(safe.x + safe.width / 2f - 300, safe.y + 170, 600, 60);
+                if (race.Drafting) Text(banner, "SLIPSTREAM  +SPEED", 44, TextAnchor.MiddleCenter, Teal, true, pulse);
+                else if (race.RivalCloseBehind) Text(banner, "RIVAL RIGHT BEHIND!", 44, TextAnchor.MiddleCenter, Danger, true, pulse);
+            }
+
             // Progress track with every racer on it.
             var track = new Rect(pos.xMax + 16, safe.y + 98, health.width + 16 + 84, 54);
             DrawTrack(track, race);
@@ -259,7 +304,7 @@ namespace RikshaRace.Game
 
             // Speedometer, bottom right.
             var kmh = Mathf.RoundToInt(world.Speed * 3.6f);
-            var gauge = new Rect(safe.xMax - 300, safe.yMax - 150, 300, 150);
+            var gauge = new Rect(safe.xMax - PedalSize - 24 - 300, safe.yMax - 150, 300, 150);
             Card(gauge);
             Text(new Rect(gauge.x, gauge.y + 6, gauge.width - 100, 100), kmh.ToString(), 86, TextAnchor.MiddleRight, Color.white);
             Text(new Rect(gauge.xMax - 92, gauge.y + 50, 80, 40), "KM/H", 26, TextAnchor.UpperLeft, new Color(1, 1, 1, 0.6f));
@@ -267,12 +312,26 @@ namespace RikshaRace.Game
             SegmentBar(new Rect(gauge.x + 24, gauge.yMax - 38, gauge.width - 48, 16), speedFraction, Color.Lerp(Teal, Gold, speedFraction), 12);
 
             // Stage and distance to go, bottom left.
-            var stage = new Rect(safe.x, safe.yMax - 150, 420, 150);
+            var stage = new Rect(safe.x + PedalSize + 24, safe.yMax - 150, 420, 150);
             Card(stage);
             Text(new Rect(stage.x + 24, stage.y + 14, 380, 36), race.Stage.Name.ToUpperInvariant(), 28, TextAnchor.UpperLeft, new Color(1, 1, 1, 0.65f));
             var toGo = Mathf.Max(0, Mathf.CeilToInt(race.Stage.Length - race.PlayerDistance));
             Text(new Rect(stage.x + 24, stage.y + 48, 380, 70), $"{toGo} m", 56, TextAnchor.UpperLeft, Color.white);
             Text(new Rect(stage.x + 24, stage.y + 104, 380, 36), "TO THE FINISH", 24, TextAnchor.UpperLeft, new Color(1, 1, 1, 0.6f));
+        }
+
+        private void DrawPedals(GameWorld world)
+        {
+            DrawPedal(BrakeRect(), "BRAKE", world.Braking, Danger);
+            DrawPedal(GasRect(), "PEDAL", world.Accelerating, Green);
+        }
+
+        private void DrawPedal(Rect r, string text, bool held, Color color)
+        {
+            Card(r);
+            var inner = new Rect(r.x + 14, r.y + 14, r.width - 28, r.height - 28);
+            Fill(inner, new Color(color.r, color.g, color.b, held ? 0.95f : 0.38f));
+            Text(inner, text, 44, TextAnchor.MiddleCenter, held ? Dark : Color.white, false);
         }
 
         private void DrawTrack(Rect r, Race race)
