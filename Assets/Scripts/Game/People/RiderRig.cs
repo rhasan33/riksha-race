@@ -33,6 +33,15 @@ namespace RikshaRace.Game
         /// <summary>0 when coasting, 1 when pedalling hard; sets how far he leans in.</summary>
         public float Effort { get; set; }
 
+        /// <summary>1 while the player holds the pedal: he stands up off the saddle to sprint.</summary>
+        public float Stand { get; set; }
+
+        /// <summary>1 while braking: he sits back and braces his arms against the handlebar.</summary>
+        public float Brace { get; set; }
+
+        private float stand, brace;
+        private Vector3 hipsRest;
+
         private struct Limb
         {
             public Transform upper, lower, end, tip;
@@ -175,6 +184,7 @@ namespace RikshaRace.Game
 
             // sit the pelvis on the saddle
             transform.position += body.TransformPoint(Saddle) - hips.position;
+            hipsRest = hips.localPosition;
 
             posed = new[]
             {
@@ -195,9 +205,19 @@ namespace RikshaRace.Game
                 if (posed[i] != null) posed[i].localRotation = rest[i];
 
             effort = Mathf.Lerp(effort, Effort, 1f - Mathf.Exp(-3f * Time.deltaTime));
+            stand = Mathf.Lerp(stand, Stand, 1f - Mathf.Exp(-6f * Time.deltaTime));
+            brace = Mathf.Lerp(brace, Brace, 1f - Mathf.Exp(-8f * Time.deltaTime));
             var right = body.right;
             var up = body.up;
             var forward = body.forward;
+
+            // sprinting: up off the saddle and over the bars, swaying from pedal to pedal;
+            // braking: weight back
+            hips.localPosition = hipsRest;
+            var sway = Mathf.Sin(CrankAngle) * 0.05f * stand;
+            hips.position += up * (0.13f * stand) + forward * (0.1f * stand - 0.06f * brace) + right * sway;
+            Bend(spine, right, 14f * stand - 16f * brace);
+            Bend(spine, forward, -sway * 120f);
 
             // lean into the pedals, rocking a little with each stroke, and look up the road
             var rock = Mathf.Sin(CrankAngle * 2f) * 2.5f * effort;

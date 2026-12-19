@@ -9,6 +9,8 @@ namespace RikshaRace.Game
         private readonly ParticleSystem smoke;
         private readonly ParticleSystem droplets;
         private readonly ParticleSystem spray;
+        private readonly ParticleSystem speedLines;
+        private readonly ParticleSystem dust;
 
         public Effects(MaterialLibrary lib, Transform parent)
         {
@@ -93,6 +95,70 @@ namespace RikshaRace.Game
             var psz = spray.sizeOverLifetime;
             psz.enabled = true;
             psz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 1.6f));
+
+            speedLines = Create("SpeedLines", lib.smoke, parent);
+            var lr = speedLines.GetComponent<ParticleSystemRenderer>();
+            lr.renderMode = ParticleSystemRenderMode.Stretch;
+            lr.velocityScale = 0.05f;
+            lr.lengthScale = 2f;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            // dry-season road dust: tan puffs that hang and spread
+            dust = Create("BrakeDust", lib.smoke, parent);
+            var um = dust.main;
+            um.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1.2f);
+            um.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 1.4f);
+            um.startSize = new ParticleSystem.MinMaxCurve(0.3f, 0.7f);
+            um.gravityModifier = -0.05f;
+            um.startColor = new ParticleSystem.MinMaxGradient(new Color(0.72f, 0.62f, 0.48f, 0.5f), new Color(0.6f, 0.52f, 0.4f, 0.35f));
+            var ush = dust.shape;
+            ush.shapeType = ParticleSystemShapeType.Hemisphere;
+            ush.radius = 0.15f;
+            var uc = dust.colorOverLifetime;
+            uc.enabled = true;
+            uc.color = sprayFade;
+            var usz = dust.sizeOverLifetime;
+            usz.enabled = true;
+            usz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.5f, 1, 2.4f));
+        }
+
+        /// <summary>
+        /// Thin streaks of wind rushing past the camera once the rickshaw is really moving,
+        /// more of them the faster it goes. Call every frame.
+        /// </summary>
+        public void SpeedLines(Transform camera, float speedFraction, float speed, float dt)
+        {
+            var amount = Mathf.InverseLerp(0.2f, 0.9f, speedFraction);
+            if (amount <= 0f) return;
+            var count = Mathf.FloorToInt(amount * 70f * dt + Random.value);
+            for (var i = 0; i < count; i++)
+            {
+                // a hollow tube around the view, so nothing crosses the middle of the screen
+                var angle = Random.value * Mathf.PI * 2f;
+                var radius = Random.Range(2.2f, 5f);
+                var local = new Vector3(Mathf.Cos(angle) * radius * 1.5f, Mathf.Sin(angle) * radius * 0.8f, Random.Range(10f, 22f));
+                var p = new ParticleSystem.EmitParams
+                {
+                    position = camera.TransformPoint(local),
+                    velocity = -camera.forward * (speed * 2.5f + 20f),
+                    startLifetime = 0.35f,
+                    startSize = Random.Range(0.02f, 0.04f),
+                    startColor = new Color(1f, 1f, 1f, 0.35f * amount),
+                };
+                speedLines.Emit(p, 1);
+            }
+        }
+
+        /// <summary>Dust kicked up by the rear wheels skidding under hard braking. Call every frame while braking.</summary>
+        public void BrakeDust(Vector3 leftWheel, Vector3 rightWheel, float strength, float dt)
+        {
+            if (strength <= 0.05f) return;
+            var count = Mathf.FloorToInt(strength * 40f * dt + Random.value);
+            for (var i = 0; i < count; i++)
+            {
+                dust.transform.position = i % 2 == 0 ? leftWheel : rightWheel;
+                dust.Emit(1);
+            }
         }
 
         /// <summary>A splash of puddle water at a wheel, bigger the faster it hits.</summary>
@@ -143,6 +209,8 @@ namespace RikshaRace.Game
             smoke.Clear();
             droplets.Clear();
             spray.Clear();
+            speedLines.Clear();
+            dust.Clear();
         }
     }
 }

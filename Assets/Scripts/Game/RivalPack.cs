@@ -21,6 +21,8 @@ namespace RikshaRace.Game
         private Transform startLine;
         private Transform finishLine;
         private Race race;
+        private readonly List<float> bellCooldown = new List<float>();
+        private readonly List<float> jostle = new List<float>();
 
         public RivalPack(Models models, MaterialLibrary lib, Transform parent)
         {
@@ -44,6 +46,8 @@ namespace RikshaRace.Game
                 if (lib.rivalHoods != null && lib.rivalHoods.Length > 0) Rehood(model, lib.rivalHoods[pool.Count % lib.rivalHoods.Length]);
                 pool.Add(model);
                 lanePositions.Add(0f);
+                bellCooldown.Add(0f);
+                jostle.Add(Random.value * 10f);
             }
 
             for (var i = 0; i < pool.Count; i++)
@@ -61,10 +65,15 @@ namespace RikshaRace.Game
             finishLine.localPosition = new Vector3(0, 0, race.Stage.Length);
         }
 
-        /// <summary>Moves each rival to its place on the road; <paramref name="playerZ"/> is the player's distance.</summary>
-        public void Update(float playerZ, float dt)
+        /// <summary>
+        /// Moves each rival to its place on the road. <paramref name="playerZ"/> and
+        /// <paramref name="playerX"/> are the player's distance and position across the road.
+        /// </summary>
+        /// <returns>True when a rival close alongside rings its bell at the player.</returns>
+        public bool Update(float playerZ, float playerX, float dt)
         {
-            if (race == null) return;
+            var bell = false;
+            if (race == null) return false;
             var racing = race.Phase == RacePhase.Racing;
             for (var i = 0; i < race.Rivals.Count; i++)
             {
@@ -78,10 +87,26 @@ namespace RikshaRace.Game
                 var near = z > playerZ - 40f && z < playerZ + 220f;
                 model.gameObject.SetActive(near);
                 if (!near) continue;
-                model.transform.position = new Vector3(Street.LaneX(lanePositions[i]), 0, z);
+                // alongside the player: weave and wobble for position, and ring the bell
+                var x = Street.LaneX(lanePositions[i]);
+                var gap = Mathf.Abs(rival.Distance - playerZ);
+                var close = racing && gap < 5f && Mathf.Abs(x - playerX) < Street.LaneWidth * 1.3f;
+                jostle[i] += dt * (close ? 7f : 1.5f);
+                var weave = Mathf.Sin(jostle[i]) * (close ? 0.25f : 0.08f);
+                model.transform.position = new Vector3(x + weave, 0, z);
+                bellCooldown[i] -= dt;
+                if (close && bellCooldown[i] <= 0f)
+                {
+                    bell = true;
+                    bellCooldown[i] = Random.Range(2.5f, 5f);
+                }
+
                 var speed = racing && !rival.Finished ? rival.Speed(race.Elapsed) : rival.Finished ? 2f : 0f;
-                model.Animate(speed, 0f, lean, false, true, dt);
+                model.Sprint = close ? 1f : 0f;
+                model.Animate(speed, 0f, lean + weave * 0.6f, false, true, dt);
             }
+
+            return bell;
         }
 
         /// <summary>Gives a rival's hood its own colour, so the pack can be told apart.</summary>

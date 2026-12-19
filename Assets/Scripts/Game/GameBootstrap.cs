@@ -179,9 +179,10 @@ namespace RikshaRace.Game
             street.Follow(z);
             crowd.Update(z, Racing ? world.Speed : 0f, dt);
             herd.Update(z, Racing ? world.Speed : 0f, dt);
-            rivals.Update(z, dt);
+            if (rivals.Update(z, Street.LaneX(r.LanePosition), dt)) Play(Sfx.Bell);
             var speedFraction = Mathf.InverseLerp(Tuning.StartSpeed, Tuning.MaxSpeed, world.Speed);
             cameraRig.Follow(new Vector3(Street.LaneX(r.LanePosition), 0, z), speedFraction, dt);
+            if (Racing) effects.SpeedLines(Camera.main.transform, speedFraction, world.Speed, dt);
             effects.Smoke(rickshaw.transform.position + new Vector3(0, 1.2f + r.Height, 0), r.DamageFraction, dt);
         }
 

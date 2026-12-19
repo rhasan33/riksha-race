@@ -414,6 +414,10 @@ namespace RikshaRace.Game
         public readonly System.Collections.Generic.List<Transform> wheels = new System.Collections.Generic.List<Transform>();
         public readonly System.Collections.Generic.List<Transform> legs = new System.Collections.Generic.List<Transform>();
         public RiderRig rider;
+
+        /// <summary>0..1: how hard the puller is sprinting (stands on the pedals) and braking (sits back).</summary>
+        public float Sprint, Braking;
+
         private float crank;
         private Renderer[] renderers;
 
@@ -425,6 +429,8 @@ namespace RikshaRace.Game
             {
                 rider.CrankAngle = crank;
                 rider.Effort = Mathf.Clamp01(speed / 10f);
+                rider.Stand = Sprint;
+                rider.Brace = Braking;
             }
             for (var i = 0; i < legs.Count; i++)
                 legs[i].localRotation = Quaternion.Euler(Mathf.Sin(crank + i * Mathf.PI) * 25f, 0, 0);
