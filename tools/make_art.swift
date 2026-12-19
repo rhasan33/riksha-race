@@ -391,8 +391,9 @@ let border: [(UInt32, CGFloat)] = [(0x1f8a3a, 22), (0xffd21f, 26), (0x1f8a3a, 8)
 
 // Hood: left half is the side of the hood (flower), right half the top and the rest.
 // CoreGraphics' origin is the bottom left, which is also the bottom of the texture in Unity.
-save("rickshaw_hood", width: 1024, height: 512) { c in
-    c.setFillColor(rgb(0xd01f1f).cgColor)
+func hood(_ name: String, _ base: UInt32) {
+save(name, width: 1024, height: 512) { c in
+    c.setFillColor(rgb(base).cgColor)
     c.fill(CGRect(x: 0, y: 0, width: 1024, height: 512))
     // side: border along the bottom and the front (right) edge, fringe at the bottom
     let side = CGRect(x: 0, y: 0, width: 512, height: 512)
@@ -420,6 +421,14 @@ save("rickshaw_hood", width: 1024, height: 512) { c in
         c.setFillColor(NSColor(white: 1, alpha: r(0.03, 0.07)).cgColor)
         c.fill(CGRect(x: r(0, 1024), y: 0, width: r(4, 18), height: 512))
     }
+}
+}
+
+hood("rickshaw_hood", 0xd01f1f)
+// the rivals' hoods: the same painting on the other colours Dhaka's hoods come in
+for (name, base) in [("blue", UInt32(0x1f45c0)), ("black", 0x1c1a1a), ("purple", 0x6a1fb0),
+                     ("orange", 0xe8701a), ("teal", 0x0f7f86), ("pink", 0xd0287f)] {
+    hood("rickshaw_hood_\(name)", base)
 }
 
 // Body: left half the yellow side panels with flowers, right half the painted green back panel.
