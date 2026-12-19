@@ -46,6 +46,7 @@ namespace RikshaRace.Game
         public Material gamchha;
         // the hand-painted rickshaw
         public Material rickshawHood;
+        public Material[] rivalHoods;
         public Material rickshawBody;
         public Material rickshawSeat;
         public Material rickshawFrame;

@@ -431,6 +431,8 @@ namespace RikshaRace.EditorTools
             lib.gamchha = Drawn("Gamchha", "gamchha", 0.08f, 0f);
             // hand-painted rickshaw: glossy enamel and vinyl
             lib.rickshawHood = Drawn("RickshawHood", "rickshaw_hood", 0.55f, 0f);
+            lib.rivalHoods = new[] { "blue", "black", "purple", "orange", "teal", "pink" }
+                .Select(c => Drawn($"RickshawHood_{c}", $"rickshaw_hood_{c}", 0.55f, 0f)).ToArray();
             lib.rickshawBody = Drawn("RickshawBody", "rickshaw_body", 0.6f, 0f);
             lib.rickshawSeat = Lit("RickshawSeat", Hex("#c4161c"), 0.6f);
             lib.rickshawFrame = Lit("RickshawFrame", Hex("#141414"), 0.55f, 0.6f);

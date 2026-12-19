@@ -26,6 +26,7 @@ namespace RikshaRace.Game
         private Street street;
         private Crowd crowd;
         private Herd herd;
+        private RivalPack rivals;
         private CameraRig cameraRig;
         private Effects effects;
         private RickshawModel rickshaw;
@@ -46,6 +47,7 @@ namespace RikshaRace.Game
             street = new Street(materials, transform, realModels);
             crowd = new Crowd(realModels, street, transform);
             herd = new Herd(realModels, transform);
+            rivals = new RivalPack(models, materials, transform);
             traffic = Parts.Group("Traffic", transform).transform;
             rickshaw = models.Rickshaw(transform);
             effects = new Effects(materials, transform);
@@ -122,6 +124,12 @@ namespace RikshaRace.Game
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow)) session.Input(PlayerAction.Jump);
         }
 
+        /// <summary>
+        /// Shows the rival rickshaws, start line and finish banner of <paramref name="race"/>
+        /// (whose <see cref="Race.World"/> should be the world on screen); null clears them.
+        /// </summary>
+        public void ShowRace(Race race) => rivals.Begin(race);
+
         private void ResetViews()
         {
             foreach (var pair in views) Release(pair.Key.Kind, pair.Value);
@@ -171,6 +179,7 @@ namespace RikshaRace.Game
             street.Follow(z);
             crowd.Update(z, session.Phase == Phase.Playing ? world.Speed : 0f, dt);
             herd.Update(z, session.Phase == Phase.Playing ? world.Speed : 0f, dt);
+            rivals.Update(z, dt);
             var speedFraction = Mathf.InverseLerp(Tuning.StartSpeed, Tuning.MaxSpeed, world.Speed);
             cameraRig.Follow(new Vector3(Street.LaneX(r.LanePosition), 0, z), speedFraction, dt);
             effects.Smoke(rickshaw.transform.position + new Vector3(0, 1.2f + r.Height, 0), r.DamageFraction, dt);
